@@ -43,6 +43,10 @@ var recipe_display: Control = null
 var recipe_ingredient_labels: Array = []
 var current_recipe_ingredients: Array = []
 
+# Pedido doble (para llevar): cuántas porciones faltan preparar
+var portions_total: int = 1
+var portions_remaining: int = 1
+
 # Escena del nivel base
 func _ready():
 	add_to_group("levels")
@@ -122,6 +126,8 @@ func spawn_next_customer():
 	current_customer.visible = false # Evita que se vea el new customer en la esquina
 	current_customer.setup(next, GlobalManager.game_language)
 	current_customer.patience_limit = DayManager.get_patience(next.get("character_id", ""))
+	portions_total = int(next.get("portions", 1))
+	portions_remaining = portions_total
 	characters.add_child(current_customer)
 	
 	# Conectar señales
@@ -648,6 +654,8 @@ func create_recipe_display(recipe_data: Dictionary) -> void:
 	# Titulo
 	var title = Label.new()
 	title.text = "Receta:"
+	if portions_total > 1:
+		title.text = "Receta: %d/%d" % [portions_total - portions_remaining + 1, portions_total]
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", Color(1, 0.9, 0.6))
 	vbox.add_child(title)
@@ -1003,8 +1011,25 @@ func auto_prepare_dish() -> void:
 	clear_ingredients()
 	clear_minigame_ui()
 
+	# Pedido doble: otra tanda de ingredientes antes de cocinar
+	portions_remaining -= 1
+	if portions_remaining > 0:
+		_start_next_portion()
+		return
+
 	# Hacer que Newton cocine
 	GameController.make_newton_cook()
+
+func _start_next_portion() -> void:
+	GlobalManager.collected_ingredients.clear()
+	if current_customer and is_instance_valid(current_customer):
+		create_celebration_effect(current_customer.global_position)
+	await get_tree().create_timer(0.8).timeout
+	var recipe: Dictionary = GlobalManager.selected_recipe_data
+	if recipe.is_empty() or not is_inside_tree():
+		return
+	var loop := DayManager.build_ingredient_loop(recipe["ingredients"], GlobalManager.ingredientes_array_size)
+	start_ingredients_on_table(recipe, loop)
 
 func stop_ingredients_minigame() -> void:
 	minigame_active = false

@@ -346,42 +346,8 @@ func create_ingredient_wrapper(ingredient_id: String, is_clickable: bool = false
 
 
 func generate_arr(base: Array, base_len: int) -> Array:
-	var result = base.duplicate()
-
-	
-	# Objetos falsos según el día (+ reglas del cliente)
-	var fake_count := int(DayManager.get_value("fake_count", 2))
-	var character_id: String = GlobalManager.current_customer.get("character_id", "")
-	fake_count += int(DayManager.get_rule(character_id, "extra_fakes", 0))
-	add_random_ingredients(result, GlobalManager.fake_ingredients, fake_count)
-
-	
-	if GlobalManager.lives < GlobalManager.max_lives:
-		add_random_ingredients(result, GlobalManager.gravitational_ingredients, 2)
-	
-	
-	while result.size() < base_len and base.size() > 0:
-		var rand = base[randi() % base.size()]
-		result.append(rand)
-	
-	shuffle_array(result)
-
-	return result
-
-func shuffle_array(arr: Array) -> void:
-	
-	for i in range(arr.size() - 1, 0, -1):
-		var j = randi() % (i + 1)
-		var temp = arr[i]
-		arr[i] = arr[j]
-		arr[j] = temp
-
-func add_random_ingredients(result: Array, source_array: Array, count: int = 2) -> void:
-	if source_array.size() == 0:
-		return
-	for i in range(count):
-		var ing = source_array[randi() % source_array.size()]
-		result.append(ing.id)
+	# La mezcla depende del día (objetos falsos, manías del cliente)
+	return DayManager.build_ingredient_loop(base, base_len)
 
 
 # Botones

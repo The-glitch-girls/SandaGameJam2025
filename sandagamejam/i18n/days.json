@@ -92,7 +92,7 @@
 			"speed_increase": 0.5,
 			"min_duration": 3.2,
 			"spawn_interval": 0.6,
-			"patience": 40,
+			"patience": 42,
 			"double_orders": 0,
 			"character_rules": true,
 			"tint": "#e3eedc",
@@ -142,7 +142,7 @@
 			"speed_increase": 0.3,
 			"min_duration": 2.8,
 			"spawn_interval": 0.55,
-			"patience": 35,
+			"patience": 40,
 			"double_orders": 2,
 			"character_rules": true,
 			"tint": "#d8e0ee",
@@ -192,7 +192,7 @@
 			"speed_increase": 0.3,
 			"min_duration": 3.0,
 			"spawn_interval": 0.55,
-			"patience": 30,
+			"patience": 36,
 			"double_orders": 3,
 			"character_rules": true,
 			"tint": "#e6d8f2",
@@ -232,7 +232,7 @@
 	],
 	"character_rules": {
 		"grimhilde": {
-			"patience_mult": 0.6,
+			"patience_mult": 0.65,
 			"text": {
 				"es": "Grimhilde es impaciente: espera menos.",
 				"en": "Grimhilde is impatient: she waits less.",

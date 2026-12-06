@@ -102,6 +102,31 @@ func build_customer_queue(combinations: Array) -> Array:
 			customer["texts"][lang] += " " + String(double_order_text.get(lang, ""))
 	return queue
 
+# Ingredientes que pasan por la mesa: los de la receta + objetos falsos
+# del día (+ manías del cliente) + gravitacionales si perdiste vidas
+func build_ingredient_loop(base: Array, base_len: int) -> Array:
+	var result: Array = base.duplicate()
+	var fake_count := int(get_value("fake_count", 2))
+	var character_id: String = GlobalManager.current_customer.get("character_id", "")
+	fake_count += int(get_rule(character_id, "extra_fakes", 0))
+	_add_random_ingredients(result, GlobalManager.fake_ingredients, fake_count)
+
+	if GlobalManager.lives < GlobalManager.max_lives:
+		_add_random_ingredients(result, GlobalManager.gravitational_ingredients, 2)
+
+	while result.size() < base_len and base.size() > 0:
+		result.append(base[randi() % base.size()])
+
+	result.shuffle()
+	return result
+
+func _add_random_ingredients(result: Array, source_array: Array, count: int) -> void:
+	if source_array.size() == 0:
+		return
+	for i in range(count):
+		var ing = source_array[randi() % source_array.size()]
+		result.append(ing.id)
+
 # ============ REGLAS POR PERSONAJE ============
 
 func rules_active() -> bool:
