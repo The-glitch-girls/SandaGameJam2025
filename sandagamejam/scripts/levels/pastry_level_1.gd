@@ -42,6 +42,7 @@ var steam_timer: Timer = null
 var recipe_display: Control = null
 var recipe_ingredient_labels: Array = []
 var current_recipe_ingredients: Array = []
+var day_label: Label = null
 
 # Pedido doble (para llevar): cuántas porciones faltan preparar
 var portions_total: int = 1
@@ -77,11 +78,28 @@ func _ready():
 	
 	_ajustar_fondo()
 	_aplicar_tinte_del_dia()
+	_mostrar_etiqueta_del_dia()
 
 # Cada día recolorea la cafetería (sin arte nuevo, solo modulate)
 func _aplicar_tinte_del_dia():
 	var tint: String = DayManager.get_value("tint", "#ffffff")
 	$Fondo.modulate = Color(tint)
+
+# "Día N · Título" en la esquina, debajo del botón de ajustes
+func _mostrar_etiqueta_del_dia() -> void:
+	day_label = Label.new()
+	day_label.text = DayManager.get_full_title()
+	day_label.add_theme_font_override("font", load("res://assets/fonts/Macondo/Macondo-Regular.ttf"))
+	day_label.add_theme_font_size_override("font_size", 24)
+	day_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
+	day_label.add_theme_color_override("font_outline_color", Color("#19211f"))
+	day_label.add_theme_constant_override("outline_size", 6)
+	day_label.position = Vector2(18, 74)
+	var ui_layer_dl = $UILayer
+	if ui_layer_dl:
+		ui_layer_dl.add_child(day_label)
+	else:
+		add_child(day_label)
 
 func _ajustar_fondo():
 	var vp = get_viewport_rect().size

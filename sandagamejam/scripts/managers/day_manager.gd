@@ -6,6 +6,7 @@ extends Node
 
 const DAYS_PATH := "res://i18n/days.json"
 const PROGRESS_PATH := "user://progress.cfg"
+const LABELS_PATH := "res://i18n/menu_labels.json"
 
 var days: Array = []
 var character_rules: Dictionary = {}
@@ -13,6 +14,7 @@ var double_order_text: Dictionary = {}
 var current_day_idx: int = 0
 var unlocked_days: int = 1
 var best_scores: Dictionary = {}
+var _menu_labels: Dictionary = {}
 
 func _ready() -> void:
 	load_days()
@@ -43,6 +45,22 @@ func get_value(key: String, default_value: Variant = null) -> Variant:
 func get_text(day: Dictionary, key: String) -> String:
 	var texts: Dictionary = day.get(key, {})
 	return String(texts.get(GlobalManager.game_language, texts.get("es", "")))
+
+# Textos de la interfaz de días (menu_labels.json → "days")
+func label(key: String) -> String:
+	if _menu_labels.is_empty():
+		var data = FileHelper.read_data_from_file(LABELS_PATH)
+		if typeof(data) == TYPE_DICTIONARY:
+			_menu_labels = data
+	var lang_labels: Dictionary = _menu_labels.get(GlobalManager.game_language, _menu_labels.get("es", {}))
+	var day_labels: Dictionary = lang_labels.get("days", {})
+	return String(day_labels.get(key, key))
+
+# "Día 3 · Ventarrón"
+func get_full_title(idx: int = -1) -> String:
+	if idx < 0:
+		idx = current_day_idx
+	return "%s %d · %s" % [label("day"), idx + 1, get_text(get_day(idx), "title")]
 
 func is_last_day() -> bool:
 	return current_day_idx >= days.size() - 1
