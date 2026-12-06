@@ -148,8 +148,10 @@ func add_day_summary() -> void:
 	summary.text = "\n".join(lines)
 	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Ancho mínimo: sin esto el texto se parte letra por letra dentro del VBox
+	summary.custom_minimum_size = Vector2(max(score_container.size.x, 320.0), 0)
 	summary.add_theme_font_override("font", load("res://assets/fonts/Macondo/Macondo-Regular.ttf"))
-	summary.add_theme_font_size_override("font_size", 20)
+	summary.add_theme_font_size_override("font_size", 24)
 	summary.add_theme_color_override("font_color", Color("#3b2414"))
 	score_container.add_child(summary)
 	score_container.move_child(summary, 0)
