@@ -4,3 +4,6 @@
 .import/
 .DS_Store
 sandagamejam/addons/talo/settings.cfg
+
+# Archivos temporales de Godot (guardados a medias)
+*.tmp
