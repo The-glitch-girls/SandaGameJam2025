@@ -24,7 +24,7 @@ Developed by **The Glitch Girls** during the **Sanda Game Jam 2025**, using **Go
 
 ## 🛠️ Tech Stack  
 
-- **Engine:** Godot 4.4.1
+- **Engine:** Godot 4.5
 - **Language:** GDScript  
 - **Version Control:** Git + GitHub  
 
@@ -36,7 +36,7 @@ Developed by **The Glitch Girls** during the **Sanda Game Jam 2025**, using **Go
    ```bash
    git clone https://github.com/shiara0312/SandaGameJam2025.git
    ```
-2. Open the folder sandagamejam/ in Godot 4.2.2+
+2. Open the folder sandagamejam/ in Godot 4.5 (the version the project is saved with)
 3. Run the main scene (Main.tscn)
 
 ---
