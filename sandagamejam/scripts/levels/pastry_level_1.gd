@@ -73,12 +73,23 @@ func _ready():
 	# Efectos ambientales deshabilitados temporalmente
 	# create_ambient_effects()
 
-	spawn_next_customer()
 	GlobalManager.initialize_recipes("level1")
+	# Tarjeta "Día N": el reloj no corre hasta abrir la cafetería
+	_show_day_intro_card()
 	
 	_ajustar_fondo()
 	_aplicar_tinte_del_dia()
 	_mostrar_etiqueta_del_dia()
+
+func _show_day_intro_card() -> void:
+	GlobalManager.pause_game()
+	var card = preload("res://scripts/ui/day_intro_card.gd").new()
+	card.day_started.connect(_on_day_started)
+	add_child(card)
+
+func _on_day_started() -> void:
+	GlobalManager.resume_game()
+	spawn_next_customer()
 
 # Cada día recolorea la cafetería (sin arte nuevo, solo modulate)
 func _aplicar_tinte_del_dia():
