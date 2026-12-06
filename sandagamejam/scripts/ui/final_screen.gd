@@ -50,6 +50,7 @@ var confetti_timer: Timer = null
 var newton_bounce_tween: Tween = null
 var current_state: GlobalManager.GameState
 var day_unlocked_now: bool = false
+var day_summary: Label = null
 
 func _ready():
 	AudioManager.play_end_music()
@@ -71,6 +72,8 @@ func _ready():
 	# Esperar a que termine la animación principal antes de mostrar input
 	await get_tree().create_timer(5.0).timeout
 	score_container.visible = true
+	if day_summary:
+		day_summary.visible = true
 	show_name_input()
 	
 func _input(event: InputEvent) -> void:
@@ -148,13 +151,16 @@ func add_day_summary() -> void:
 	summary.text = "\n".join(lines)
 	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# Ancho mínimo: sin esto el texto se parte letra por letra dentro del VBox
-	summary.custom_minimum_size = Vector2(max(score_container.size.x, 320.0), 0)
 	summary.add_theme_font_override("font", load("res://assets/fonts/Macondo/Macondo-Regular.ttf"))
-	summary.add_theme_font_size_override("font_size", 24)
+	summary.add_theme_font_size_override("font_size", 20)
 	summary.add_theme_color_override("font_color", Color("#3b2414"))
-	score_container.add_child(summary)
-	score_container.move_child(summary, 0)
+	# Sobre el papel, encima del puntaje (fuera del ScoreContainer para no empujar los botones)
+	summary.position = Vector2(372, 178)
+	summary.size = Vector2(410, 110)
+	summary.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	summary.visible = false
+	add_child(summary)
+	day_summary = summary
 
 func show_name_input():
 	# Limpiar y resetear el nombre
