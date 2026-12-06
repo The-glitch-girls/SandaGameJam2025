@@ -1,0 +1,272 @@
+{
+	"days": [
+		{
+			"id": "day_1",
+			"customers": 4,
+			"time": 180,
+			"lives": 4,
+			"max_lives": 4,
+			"fake_count": 2,
+			"ingredients_pool_size": 20,
+			"movement": "conveyor",
+			"base_duration": 6.0,
+			"speed_increase": 0.8,
+			"min_duration": 3.0,
+			"spawn_interval": 0.6,
+			"patience": 0,
+			"double_orders": 0,
+			"character_rules": false,
+			"tint": "#ffffff",
+			"title": {
+				"es": "Gran apertura",
+				"en": "Grand opening",
+				"fr": "Grande ouverture"
+			},
+			"description": {
+				"es": "Abre la cafetería y atiende a tus primeros clientes. Los ingredientes pasan por la mesa de izquierda a derecha.",
+				"en": "Open the café and serve your first customers. Ingredients slide across the table from left to right.",
+				"fr": "Ouvre le café et sers tes premiers clients. Les ingrédients glissent sur la table de gauche à droite."
+			},
+			"visit_texts": {}
+		},
+		{
+			"id": "day_2",
+			"customers": 5,
+			"time": 210,
+			"lives": 4,
+			"max_lives": 4,
+			"fake_count": 3,
+			"ingredients_pool_size": 18,
+			"movement": "reverse",
+			"base_duration": 5.2,
+			"speed_increase": 0.6,
+			"min_duration": 3.0,
+			"spawn_interval": 0.6,
+			"patience": 45,
+			"double_orders": 0,
+			"character_rules": false,
+			"tint": "#ffe9cf",
+			"title": {
+				"es": "Hora punta",
+				"en": "Rush hour",
+				"fr": "Heure de pointe"
+			},
+			"description": {
+				"es": "Llega más gente y la mesa gira al revés: los ingredientes vienen de derecha a izquierda y más rápido. Los clientes ya no esperan para siempre.",
+				"en": "More people arrive and the table runs backwards: ingredients come from right to left, and faster. Customers won't wait forever anymore.",
+				"fr": "Plus de monde arrive et la table tourne à l'envers : les ingrédients viennent de droite à gauche, et plus vite. Les clients n'attendent plus éternellement."
+			},
+			"visit_texts": {
+				"adalovelace": {
+					"es": "Pasé la noche entera con la máquina analítica de Babbage... ¿alguien vio mis ojos? Creo que se quedaron dormidos en la tarjeta perforada número cien.",
+					"en": "I spent all night with Babbage's analytical engine... has anyone seen my eyes? I think they fell asleep on punch card number one hundred.",
+					"fr": "J'ai passé toute la nuit avec la machine analytique de Babbage… quelqu'un a vu mes yeux ? Je crois qu'ils se sont endormis sur la carte perforée numéro cent."
+				},
+				"grimhilde": {
+					"es": "¡El espejo tardó tres segundos en responderme! ¡Tres! ¿Sabes lo que eso significa? ¡Ya no tengo tiempo para nada!",
+					"en": "The mirror took three seconds to answer me! Three! Do you know what that means? I have no time for anything anymore!",
+					"fr": "Le miroir a mis trois secondes à me répondre ! Trois ! Tu sais ce que ça veut dire ? Je n'ai plus le temps de rien !"
+				},
+				"renemagritte": {
+					"es": "Hoy pinté una pipa y escribí debajo que no era una pipa. Nadie se rió. Quizás tenían razón y yo tampoco soy un pintor...",
+					"en": "Today I painted a pipe and wrote underneath that it was not a pipe. Nobody laughed. Maybe they were right, and I'm not a painter either...",
+					"fr": "Aujourd'hui j'ai peint une pipe et j'ai écrit dessous que ce n'était pas une pipe. Personne n'a ri. Peut-être avaient-ils raison, et je ne suis pas peintre non plus…"
+				},
+				"adan": {
+					"es": "Otra vez la serpiente me guiñó el ojo en la fila. ¡Solo quiero un postre sin que nadie me hable de frutas prohibidas!",
+					"en": "The serpent winked at me in line again. I just want a dessert without anyone talking about forbidden fruit!",
+					"fr": "Le serpent m'a encore fait un clin d'œil dans la file. Je veux juste un dessert sans qu'on me parle de fruit défendu !"
+				}
+			}
+		},
+		{
+			"id": "day_3",
+			"customers": 6,
+			"time": 250,
+			"lives": 4,
+			"max_lives": 4,
+			"fake_count": 4,
+			"ingredients_pool_size": 17,
+			"movement": "wind",
+			"base_duration": 5.5,
+			"speed_increase": 0.5,
+			"min_duration": 3.2,
+			"spawn_interval": 0.6,
+			"patience": 40,
+			"double_orders": 0,
+			"character_rules": true,
+			"tint": "#e3eedc",
+			"title": {
+				"es": "Ventarrón",
+				"en": "Windy day",
+				"fr": "Coup de vent"
+			},
+			"description": {
+				"es": "Un viento travieso entra por la ventana: los ingredientes vuelan en zigzag. Desde hoy, cada cliente tiene sus manías.",
+				"en": "A mischievous wind blows through the window: ingredients fly in a zigzag. From today on, each customer has their quirks.",
+				"fr": "Un vent espiègle entre par la fenêtre : les ingrédients volent en zigzag. À partir d'aujourd'hui, chaque client a ses manies."
+			},
+			"visit_texts": {
+				"adalovelace": {
+					"es": "El viento me arrulla como una canción de cuna... cada ráfaga me cierra un poquito más los ojos.",
+					"en": "The wind lulls me like a lullaby... every gust closes my eyes a little more.",
+					"fr": "Le vent me berce comme une berceuse… chaque rafale me ferme un peu plus les yeux."
+				},
+				"grimhilde": {
+					"es": "¡Este viento me despeinó la corona! ¡Tengo un baile en una hora y nada, NADA, está listo!",
+					"en": "This wind messed up my crown! I have a ball in an hour and nothing, NOTHING, is ready!",
+					"fr": "Ce vent a décoiffé ma couronne ! J'ai un bal dans une heure et rien, RIEN, n'est prêt !"
+				},
+				"renemagritte": {
+					"es": "El viento se llevó mi sombrero bombín. Era lo único que me hacía compañía en mis cuadros...",
+					"en": "The wind took my bowler hat. It was the only thing that kept me company in my paintings...",
+					"fr": "Le vent a emporté mon chapeau melon. C'était la seule chose qui me tenait compagnie dans mes tableaux…"
+				},
+				"adan": {
+					"es": "¡Hasta el viento sopla hacia el manzano! ¿Es que en este lugar nadie puede olvidarse del tema?",
+					"en": "Even the wind blows toward the apple tree! Can't anyone around here drop the subject?",
+					"fr": "Même le vent souffle vers le pommier ! Personne ici ne peut donc oublier cette histoire ?"
+				}
+			}
+		},
+		{
+			"id": "day_4",
+			"customers": 6,
+			"time": 260,
+			"lives": 4,
+			"max_lives": 4,
+			"fake_count": 4,
+			"ingredients_pool_size": 16,
+			"movement": "rain",
+			"base_duration": 4.2,
+			"speed_increase": 0.3,
+			"min_duration": 2.8,
+			"spawn_interval": 0.55,
+			"patience": 35,
+			"double_orders": 2,
+			"character_rules": true,
+			"tint": "#d8e0ee",
+			"title": {
+				"es": "Lluvia de manzanas",
+				"en": "Apple rain",
+				"fr": "Pluie de pommes"
+			},
+			"description": {
+				"es": "¡La gravedad se puso intensa! Los ingredientes caen del techo. Algunos clientes piden doble porción para llevar.",
+				"en": "Gravity got intense! Ingredients fall from the ceiling. Some customers order a double portion to go.",
+				"fr": "La gravité s'emballe ! Les ingrédients tombent du plafond. Certains clients commandent une double portion à emporter."
+			},
+			"visit_texts": {
+				"adalovelace": {
+					"es": "El repiqueteo de la lluvia suena como una máquina calculando... uno, cero, uno... zzz...",
+					"en": "The patter of the rain sounds like a machine calculating... one, zero, one... zzz...",
+					"fr": "Le crépitement de la pluie ressemble à une machine qui calcule… un, zéro, un… zzz…"
+				},
+				"grimhilde": {
+					"es": "¡Llueven manzanas y ninguna es la mía! ¡Necesito encontrar la perfecta antes de que se acabe el día!",
+					"en": "It's raining apples and none of them is mine! I need to find the perfect one before the day ends!",
+					"fr": "Il pleut des pommes et aucune n'est la mienne ! Je dois trouver la parfaite avant la fin de la journée !"
+				},
+				"renemagritte": {
+					"es": "Una vez pinté hombres que llovían del cielo. Hoy llueven manzanas y yo solo siento el gris de las nubes...",
+					"en": "I once painted men raining from the sky. Today it rains apples, and all I feel is the grey of the clouds...",
+					"fr": "J'ai peint un jour des hommes qui tombaient du ciel comme la pluie. Aujourd'hui il pleut des pommes, et je ne ressens que le gris des nuages…"
+				},
+				"adan": {
+					"es": "Me cayó una manzana en la cabeza. A Newton le dio una teoría; a mí, solo un chichón y más burlas.",
+					"en": "An apple fell on my head. Newton got a theory out of it; I just got a bump and more teasing.",
+					"fr": "Une pomme m'est tombée sur la tête. Newton en a tiré une théorie ; moi, juste une bosse et encore des moqueries."
+				}
+			}
+		},
+		{
+			"id": "day_5",
+			"customers": 7,
+			"time": 300,
+			"lives": 3,
+			"max_lives": 4,
+			"fake_count": 5,
+			"ingredients_pool_size": 15,
+			"movement": "float",
+			"base_duration": 4.6,
+			"speed_increase": 0.3,
+			"min_duration": 3.0,
+			"spawn_interval": 0.55,
+			"patience": 30,
+			"double_orders": 3,
+			"character_rules": true,
+			"tint": "#e6d8f2",
+			"title": {
+				"es": "Gravedad invertida",
+				"en": "Inverted gravity",
+				"fr": "Gravité inversée"
+			},
+			"description": {
+				"es": "Newton está desconcertado: todo sube flotando desde la mesa. Empiezas con una vida menos, pero los ingredientes gravitacionales aparecen desde el inicio.",
+				"en": "Newton is baffled: everything floats up from the table. You start with one life less, but gravitational ingredients appear from the start.",
+				"fr": "Newton est perplexe : tout s'envole depuis la table. Tu commences avec une vie en moins, mais les ingrédients gravitationnels apparaissent dès le début."
+			},
+			"visit_texts": {
+				"adalovelace": {
+					"es": "Todo flota hacia arriba... menos mis ganas de mantenerme despierta. Esas se fueron al suelo.",
+					"en": "Everything floats upwards... except my will to stay awake. That one hit the floor.",
+					"fr": "Tout flotte vers le haut… sauf mon envie de rester éveillée. Celle-là est tombée par terre."
+				},
+				"grimhilde": {
+					"es": "¡Mi espejo salió volando hacia el techo! ¿Cómo voy a saber ahora quién es la más hermosa? ¡Respóndanme, rápido!",
+					"en": "My mirror flew up to the ceiling! How will I know who is the fairest now? Answer me, quickly!",
+					"fr": "Mon miroir s'est envolé jusqu'au plafond ! Comment saurai-je qui est la plus belle maintenant ? Répondez-moi, vite !"
+				},
+				"renemagritte": {
+					"es": "Las piedras flotan como en uno de mis cuadros, pero ya no me sorprende. Nada me alegra cuando el mundo está al revés...",
+					"en": "Stones float like in one of my paintings, but it no longer surprises me. Nothing cheers me up when the world is upside down...",
+					"fr": "Les pierres flottent comme dans un de mes tableaux, mais cela ne me surprend plus. Rien ne me réjouit quand le monde est à l'envers…"
+				},
+				"adan": {
+					"es": "¡Ahora la manzana flota frente a mi cara todo el día! Ni la gravedad está de mi lado.",
+					"en": "Now the apple floats in front of my face all day! Not even gravity is on my side.",
+					"fr": "Maintenant la pomme flotte devant mon visage toute la journée ! Même la gravité n'est pas de mon côté."
+				}
+			}
+		}
+	],
+	"character_rules": {
+		"grimhilde": {
+			"patience_mult": 0.6,
+			"text": {
+				"es": "Grimhilde es impaciente: espera menos.",
+				"en": "Grimhilde is impatient: she waits less.",
+				"fr": "Grimhilde est impatiente : elle attend moins."
+			}
+		},
+		"renemagritte": {
+			"patience_mult": 1.5,
+			"text": {
+				"es": "Magritte se pierde en sus pensamientos: espera más.",
+				"en": "Magritte gets lost in thought: he waits longer.",
+				"fr": "Magritte se perd dans ses pensées : il attend plus longtemps."
+			}
+		},
+		"adalovelace": {
+			"speed_mult": 1.25,
+			"text": {
+				"es": "Con Ada todo va más lento: los ingredientes pasan despacio.",
+				"en": "Everything slows down around Ada: ingredients move slowly.",
+				"fr": "Avec Ada, tout ralentit : les ingrédients passent lentement."
+			}
+		},
+		"adan": {
+			"extra_fakes": 2,
+			"text": {
+				"es": "Adán distrae a todos: aparecen más objetos falsos.",
+				"en": "Adam distracts everyone: more fake objects appear.",
+				"fr": "Adam distrait tout le monde : plus de faux objets apparaissent."
+			}
+		}
+	},
+	"double_order_text": {
+		"es": "(Y otra porción igual para llevar, por favor.)",
+		"en": "(And another one just like it to go, please.)",
+		"fr": "(Et une autre pareille à emporter, s'il vous plaît.)"
+	}
+}
