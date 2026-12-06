@@ -90,12 +90,10 @@ func _on_btn_start_pressed():
 	if current_index < texts.size():
 		_show_text(texts[current_index])
 	else:
-		GlobalManager.start_game()
 		await _fade_and_start()
 
 func _on_omit_intro_pressed():
 	AudioManager.play_click_sfx()
-	GlobalManager.start_game()
 	await _fade_and_start()
 
 func _fade_and_start() -> void:
@@ -120,8 +118,7 @@ func _fade_and_start() -> void:
 	tween.tween_property(fade, "modulate:a", 1.0, 0.4).set_trans(Tween.TRANS_SINE)
 	await tween.finished
 	
-	GameController.load_game_level()
-	GameController.show_newton_layer()
+	GameController.start_day(DayManager.current_day_idx)
 
 func _on_btn_back_pressed():
 	AudioManager.play_click_sfx()

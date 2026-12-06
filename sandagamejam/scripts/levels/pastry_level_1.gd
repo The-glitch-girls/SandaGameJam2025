@@ -10,7 +10,6 @@ signal ingredients_timeout
 
 var characters_mood_file_path = "res://i18n/characters_moods.json"
 var interact_btns_file_path = "res://i18n/interaction_texts.json"
-var customer_count = 1 if GameController.IS_TESTING else 4
 var current_customer: Node2D = null
 
 var center_frac_x := 0.5 # 0.25 cuando se abra el minijuego
@@ -55,8 +54,12 @@ func _ready():
 
 	# Cargar combinaciones y preparar cola
 	GameController.show_newton_layer()
-	var universe_combinations := get_random_combinations(characters_mood_file_path, customer_count)
-	GlobalManager.initialize_customers(universe_combinations)
+	# La cola de clientes depende del día (DayManager / days.json)
+	var universe_combinations := get_random_combinations(characters_mood_file_path, 99)
+	var day_customers := DayManager.build_customer_queue(universe_combinations)
+	if GameController.IS_TESTING:
+		day_customers = day_customers.slice(0, 1)
+	GlobalManager.initialize_customers(day_customers)
 	AudioManager.play_crowd_talking_sfx()
 
 	# Crear indicador de progreso de clientes
@@ -69,6 +72,12 @@ func _ready():
 	GlobalManager.initialize_recipes("level1")
 	
 	_ajustar_fondo()
+	_aplicar_tinte_del_dia()
+
+# Cada día recolorea la cafetería (sin arte nuevo, solo modulate)
+func _aplicar_tinte_del_dia():
+	var tint: String = DayManager.get_value("tint", "#ffffff")
+	$Fondo.modulate = Color(tint)
 
 func _ajustar_fondo():
 	var vp = get_viewport_rect().size
@@ -427,11 +436,12 @@ func start_ingredients_on_table(recipe_data: Dictionary, ingr_loop: Array) -> vo
 	var end_x: float = viewport_size.x + 100.0  # Sale por la derecha
 	var table_y: float = 540.0  # Sobre la mesa
 
-	# Velocidad según cliente (primer cliente más lento, últimos más rápidos)
-	var base_duration: float = 6.0
-	var speed_increase: float = 0.8  # Cada cliente es 0.8s más rápido
-	var duration: float = max(3.0, base_duration - (current_customer_index * speed_increase))
-	var spawn_interval: float = 0.6
+	# Velocidad según el día y el cliente (primer cliente más lento, últimos más rápidos)
+	var base_duration: float = float(DayManager.get_value("base_duration", 6.0))
+	var speed_increase: float = float(DayManager.get_value("speed_increase", 0.8))
+	var min_duration: float = float(DayManager.get_value("min_duration", 3.0))
+	var duration: float = max(min_duration, base_duration - (current_customer_index * speed_increase))
+	var spawn_interval: float = float(DayManager.get_value("spawn_interval", 0.6))
 
 	var ingredients_created = 0
 	for i in range(ingr_loop.size()):

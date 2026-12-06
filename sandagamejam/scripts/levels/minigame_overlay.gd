@@ -349,11 +349,15 @@ func generate_arr(base: Array, base_len: int) -> Array:
 	var result = base.duplicate()
 
 	
-	add_random_ingredients(result, GlobalManager.fake_ingredients)
+	# Objetos falsos según el día (+ reglas del cliente)
+	var fake_count := int(DayManager.get_value("fake_count", 2))
+	var character_id: String = GlobalManager.current_customer.get("character_id", "")
+	fake_count += int(DayManager.get_rule(character_id, "extra_fakes", 0))
+	add_random_ingredients(result, GlobalManager.fake_ingredients, fake_count)
 
 	
 	if GlobalManager.lives < GlobalManager.max_lives:
-		add_random_ingredients(result, GlobalManager.gravitational_ingredients)
+		add_random_ingredients(result, GlobalManager.gravitational_ingredients, 2)
 	
 	
 	while result.size() < base_len and base.size() > 0:
@@ -372,10 +376,9 @@ func shuffle_array(arr: Array) -> void:
 		arr[i] = arr[j]
 		arr[j] = temp
 
-func add_random_ingredients(result: Array, source_array: Array) -> void:
+func add_random_ingredients(result: Array, source_array: Array, count: int = 2) -> void:
 	if source_array.size() == 0:
 		return
-	var count = 2 #TODO: incrementar segun cada nivel, randi() % (max_count + 1)
 	for i in range(count):
 		var ing = source_array[randi() % source_array.size()]
 		result.append(ing.id)
