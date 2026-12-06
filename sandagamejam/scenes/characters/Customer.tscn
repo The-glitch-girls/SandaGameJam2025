@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://70wy2loe8sc8" path="res://scripts/customer/customer.gd" id="1_4aogt"]
 [ext_resource type="Texture2D" uid="uid://c8qs7ttxb2fkv" path="res://assets/sprites/customers/adalovelace_entering.png" id="2_61uij"]
-[ext_resource type="Texture2D" uid="uid://jamwyueec32p" path="res://assets/ui/interact-btn.png" id="3_dhh45"]
-[ext_resource type="Texture2D" uid="uid://bpv7ib6u2578q" path="res://assets/ui/interact-btn-pressed.png" id="4_68em2"]
+[ext_resource type="Texture2D" uid="uid://b8grgd7fhx8tm" path="res://assets/ui/interact-btn.png" id="3_dhh45"]
+[ext_resource type="Texture2D" uid="uid://btnxosfk6ubgs" path="res://assets/ui/interact-btn-pressed.png" id="4_68em2"]
 [ext_resource type="LabelSettings" uid="uid://jdv1bfj4iff7" path="res://custom_resources/InteractionButtonLabels.tres" id="6_2t1lt"]
 [ext_resource type="AudioStream" uid="uid://dtofmrqfj2o7h" path="res://assets/sfx/global/sfx_entering.wav" id="7_irena"]
 
