@@ -46,7 +46,6 @@ var current_recipe_ingredients: Array = []
 
 # Escena del nivel base
 func _ready():
-	print("ready from LEVEL 1********")
 	add_to_group("levels")
 	original_viewport_size = get_viewport().size
 	get_viewport().connect("size_changed", Callable(self, "_on_viewport_resized"))
@@ -401,16 +400,12 @@ func stop_ambient_effects() -> void:
 # ============ INGREDIENTES EN LA MESA ============
 
 func start_ingredients_on_table(recipe_data: Dictionary, ingr_loop: Array) -> void:
-	print("🍳 Iniciando ingredientes en la mesa: ", ingr_loop)
-	print("🍳 Cantidad de ingredientes: ", ingr_loop.size())
-	print("📋 Recipe data completo: ", recipe_data)
 
 	# Guardar total de ingredientes necesarios para la receta
 	total_ingredients_needed = recipe_data["ingredients"].size()
 
 	# Guardar ingredientes correctos de la receta para validación
 	current_recipe_ingredients = recipe_data.get("ingredients", [])
-	print("✅ Ingredientes CORRECTOS de la receta: ", current_recipe_ingredients)
 
 	# Crear contenedor si no existe
 	if not ingredients_container:
@@ -419,7 +414,6 @@ func start_ingredients_on_table(recipe_data: Dictionary, ingr_loop: Array) -> vo
 		ingredients_container.z_index = 5
 		ingredients_container.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(ingredients_container)
-		print("📦 Contenedor creado, en árbol: ", ingredients_container.is_inside_tree())
 
 	# Limpiar ingredientes anteriores
 	clear_ingredients()
@@ -438,7 +432,6 @@ func start_ingredients_on_table(recipe_data: Dictionary, ingr_loop: Array) -> vo
 	var speed_increase: float = 0.8  # Cada cliente es 0.8s más rápido
 	var duration: float = max(3.0, base_duration - (current_customer_index * speed_increase))
 	var spawn_interval: float = 0.6
-	print("📐 start_x: ", start_x, " end_x: ", end_x, " duration: ", duration, " (cliente #", current_customer_index, ")")
 
 	var ingredients_created = 0
 	for i in range(ingr_loop.size()):
@@ -466,22 +459,15 @@ func start_ingredients_on_table(recipe_data: Dictionary, ingr_loop: Array) -> vo
 		tween.tween_callback(ingredient.queue_free)
 		active_tweens.append(tween)
 
-		if i == 0:
-			print("🎬 Primer tween - delay: 0, duracion: ", duration)
-		if i == ingr_loop.size() - 1:
-			print("🎬 Último tween - delay: ", spawn_interval * i, ", duracion: ", duration)
 
 		# En el ultimo ingrediente, emitir timeout
 		if i == ingr_loop.size() - 1:
-			print("🔗 Conectando timeout al ingrediente #", i, " (último)")
 			tween.finished.connect(func():
-				print("⚠️ NIVEL: Último ingrediente terminó, emitiendo timeout")
 				minigame_active = false
 				clear_minigame_ui()
 				emit_signal("ingredients_timeout")
 			)
 
-	print("✅ Ingredientes creados: ", ingredients_created, " de ", ingr_loop.size())
 
 	# Calcular duración total del minijuego para la barra de progreso
 	var total_duration = duration + (spawn_interval * (ingr_loop.size() - 1))
@@ -588,7 +574,6 @@ func _process(_delta: float) -> void:
 
 		# Si el tiempo se acabó y no se ha completado la receta, emitir timeout
 		if progress <= 0.0 and GlobalManager.collected_ingredients.size() < total_ingredients_needed:
-			print("⚠️ NIVEL: Tiempo acabado, emitiendo timeout desde _process")
 			minigame_active = false
 			clear_ingredients()
 			clear_minigame_ui()
@@ -607,21 +592,17 @@ func clear_minigame_ui() -> void:
 # ============ RECETA VISIBLE CON CHECKMARKS ============
 
 func create_recipe_display(recipe_data: Dictionary) -> void:
-	print("📋 create_recipe_display llamado")
-	print("📋 recipe_data: ", recipe_data)
 
 	clear_recipe_display()
 
 	# current_recipe_ingredients ya está asignado en start_ingredients_on_table
 	recipe_ingredient_labels.clear()
 
-	print("📋 Ingredientes a mostrar en panel: ", current_recipe_ingredients)
 	if current_recipe_ingredients.size() == 0:
 		print("⚠️ NO HAY INGREDIENTES EN LA RECETA - Panel no se creará")
 		return
 
 	var viewport_size = get_viewport().get_visible_rect().size
-	print("📋 Viewport size: ", viewport_size)
 
 	recipe_display = PanelContainer.new()
 	# Posicionar en la esquina superior derecha, debajo del contador
@@ -699,15 +680,11 @@ func create_recipe_display(recipe_data: Dictionary) -> void:
 	# Añadir al UILayer del nivel
 	var ui_layer_rd = $UILayer
 	if ui_layer_rd:
-		print("📋 Agregando panel a UILayer")
 		ui_layer_rd.add_child(recipe_display)
 	else:
 		print("⚠️ UILayer no encontrado, agregando al nivel directamente")
 		add_child(recipe_display)
 
-	print("✅ Panel de receta creado en posición: ", recipe_display.position)
-	print("✅ Panel visible: ", recipe_display.visible)
-	print("✅ Ingredientes en el panel: ", recipe_ingredient_labels.size())
 
 	# Animacion de entrada
 	recipe_display.modulate.a = 0
@@ -816,7 +793,6 @@ func is_ingredient_valid(ing_id: String) -> bool:
 		if gravitational_map.has(normal_ing):
 			var gravitational_variant = gravitational_map[normal_ing]
 			if ing_id == gravitational_variant:
-				print("✨ Ingrediente gravitacional válido: ", ing_id, " corresponde a ", normal_ing)
 				return true
 
 	return false
@@ -869,8 +845,6 @@ func _on_table_ingredient_clicked(_viewport: Node, event: InputEvent, _shape_idx
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		# Verificar si el ingrediente es correcto (incluyendo equivalentes gravitacionales)
 		var is_correct = is_ingredient_valid(ing_id)
-		print("🔍 Ingrediente clickeado: ", ing_id, " | ¿Es correcto? ", is_correct)
-		print("📝 Lista de correctos: ", current_recipe_ingredients)
 
 		if is_correct:
 			# Ingrediente CORRECTO - Agregar y contar para el total
@@ -905,7 +879,6 @@ func _on_table_ingredient_clicked(_viewport: Node, event: InputEvent, _shape_idx
 		# Verificar si ya no quedan ingredientes y no se recolectaron todos los necesarios
 		if active_ingredients.size() == 0 and GlobalManager.collected_ingredients.size() < total_ingredients_needed:
 			# Timeout: se acabaron los ingredientes sin completar la receta
-			print("⚠️ NIVEL: No quedan ingredientes, emitiendo timeout")
 			minigame_active = false
 			clear_minigame_ui()
 			emit_signal("ingredients_timeout")
@@ -916,7 +889,6 @@ func _on_table_ingredient_clicked(_viewport: Node, event: InputEvent, _shape_idx
 			auto_prepare_dish()
 
 func clear_ingredients() -> void:
-	print("🧹 clear_ingredients llamado - tweens activos: ", active_tweens.size())
 	# Detener tweens
 	for t in active_tweens:
 		if is_instance_valid(t):
@@ -938,7 +910,6 @@ func auto_prepare_dish() -> void:
 	if not minigame_active:
 		return
 
-	print("🍳 Auto-preparando platillo con ingredientes recolectados")
 	AudioManager.play_click_sfx()
 	GlobalManager.recipe_started = true
 	minigame_active = false
