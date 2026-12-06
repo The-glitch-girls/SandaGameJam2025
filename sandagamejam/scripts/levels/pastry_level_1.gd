@@ -121,11 +121,13 @@ func spawn_next_customer():
 	current_customer = customer_scene.instantiate()
 	current_customer.visible = false # Evita que se vea el new customer en la esquina
 	current_customer.setup(next, GlobalManager.game_language)
+	current_customer.patience_limit = DayManager.get_patience(next.get("character_id", ""))
 	characters.add_child(current_customer)
 	
 	# Conectar señales
 	current_customer.arrived_at_center.connect(_on_customer_seated)
 	current_customer.connect("listen_customer_pressed", Callable(self, "_on_listen_customer_pressed"))
+	current_customer.connect("patience_expired", Callable(self, "_on_customer_patience_expired"))
 
 	# Estado del cliente
 	current_customer.set_state(GlobalManager.State.ENTERING)
@@ -218,6 +220,16 @@ func _on_customer_seated(cust: Node2D):
 	
 func _on_listen_customer_pressed():
 	UILayerManager.show_message(current_customer.texts[current_customer.language])
+
+# El cliente se cansó de esperar (días con paciencia limitada)
+func _on_customer_patience_expired() -> void:
+	if not current_customer or not is_instance_valid(current_customer):
+		return
+	current_customer.hide_listen_button()
+	UILayerManager.hide_message()
+	AudioManager.stop_customer_sfx()
+	GlobalManager.lose_life()
+	show_customer_reaction(false)
 
 func _on_ingredients_minigame_started():
 	if current_customer:
@@ -442,6 +454,9 @@ func start_ingredients_on_table(recipe_data: Dictionary, ingr_loop: Array) -> vo
 	var min_duration: float = float(DayManager.get_value("min_duration", 3.0))
 	var duration: float = max(min_duration, base_duration - (current_customer_index * speed_increase))
 	var spawn_interval: float = float(DayManager.get_value("spawn_interval", 0.6))
+	# Regla de Ada (días con manías): los ingredientes pasan más despacio
+	var char_id: String = GlobalManager.current_customer.get("character_id", "")
+	duration *= float(DayManager.get_rule(char_id, "speed_mult", 1.0))
 
 	var ingredients_created = 0
 	for i in range(ingr_loop.size()):

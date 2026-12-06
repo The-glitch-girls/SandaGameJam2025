@@ -3,6 +3,7 @@ extends Node2D
 
 signal arrived_at_center(customer : Node2D)
 signal listen_customer_pressed
+signal patience_expired
 	
 @onready var sprite : Sprite2D = $Sprite2D
 @onready var btn_listen : TextureButton = $BtnListen
@@ -33,6 +34,12 @@ var wait_time: float = 0.0
 var current_patience_level: int = 0  # 0=feliz, 1=neutral, 2=impaciente, 3=molesto
 const PATIENCE_THRESHOLDS = [8.0, 16.0, 24.0]  # Segundos para cada nivel de impaciencia
 
+# Paciencia del día (DayManager): si no lo atiendes a tiempo, se va
+var patience_limit: float = 0.0  # 0 = espera para siempre
+var patience_time: float = 0.0
+var being_served: bool = false
+var patience_done: bool = false
+
 func _ready():
 	pass
 
@@ -40,7 +47,15 @@ func _process(delta: float) -> void:
 	# Actualizar tiempo de espera solo cuando el cliente esta sentado
 	if state == GlobalManager.State.SEATED:
 		wait_time += delta
+		# Deja de contar la paciencia cuando Newton empieza a atenderlo
+		if GlobalManager.is_minigame_overlay_visible:
+			being_served = true
+		if not being_served:
+			patience_time += delta
 		update_patience_expression()
+		if patience_limit > 0 and not being_served and not patience_done and patience_time >= patience_limit:
+			patience_done = true
+			emit_signal("patience_expired")
 	
 # Setup: Preparar, reinicializar data del cliente
 func setup(data: Dictionary, lang: String):
@@ -181,9 +196,15 @@ func stop_idle_animation() -> void:
 
 func update_patience_expression() -> void:
 	var new_level = 0
+	var thresholds: Array = PATIENCE_THRESHOLDS
+	var elapsed: float = wait_time
+	if patience_limit > 0:
+		# Con límite de paciencia, las caras avisan antes de que se vaya
+		thresholds = [patience_limit * 0.4, patience_limit * 0.7, patience_limit * 0.9]
+		elapsed = patience_time if not being_served else 0.0
 
-	for i in range(PATIENCE_THRESHOLDS.size()):
-		if wait_time >= PATIENCE_THRESHOLDS[i]:
+	for i in range(thresholds.size()):
+		if elapsed >= thresholds[i]:
 			new_level = i + 1
 
 	# Solo actualizar si cambio el nivel de paciencia
@@ -237,6 +258,7 @@ func shake_customer() -> void:
 
 func reset_waiting_state() -> void:
 	wait_time = 0.0
+	patience_time = 0.0
 	current_patience_level = 0
 	sprite.modulate = Color(1, 1, 1)
 	stop_idle_animation()

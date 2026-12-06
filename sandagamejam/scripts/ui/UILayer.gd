@@ -98,7 +98,8 @@ func show_message(msg_to_display: String = "..."):
 	show_help_button(btn_help)
 
 func hide_message():
-	message_texture.visible = true
+	if message_texture:
+		message_texture.visible = false
 
 func show_help_button(btn: TextureButton):
 	var label = btn.get_node("Label")
