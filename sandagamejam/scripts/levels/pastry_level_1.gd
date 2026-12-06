@@ -456,27 +456,17 @@ func start_ingredients_on_table(recipe_data: Dictionary, ingr_loop: Array) -> vo
 		active_ingredients.append(ingredient)
 		ingredients_created += 1
 
-		# Posicion inicial con variacion vertical mas amplia
-		var random_y = table_y + randf_range(-60.0, 40.0)
-		ingredient.position = Vector2(start_x, random_y)
+		# Posición inicial y movimiento según la gravedad del día
+		var start_pos := _ingredient_start_pos(i, start_x, end_x, table_y, viewport_size)
+		ingredient.position = start_pos
+		_tint_ingredient_for_day(ingredient)
 
-		# Animacion de movimiento horizontal
-		var tween = get_tree().create_tween()
-		tween.bind_node(ingredient)
-		tween.tween_property(ingredient, "position:x", end_x, duration) \
-			.set_trans(Tween.TRANS_LINEAR) \
-			.set_delay(spawn_interval * i)
-		tween.tween_callback(ingredient.queue_free)
+		var tween := _animate_ingredient(ingredient, i, start_pos, start_x, end_x, table_y, viewport_size, duration, spawn_interval)
 		active_tweens.append(tween)
-
 
 		# En el ultimo ingrediente, emitir timeout
 		if i == ingr_loop.size() - 1:
-			tween.finished.connect(func():
-				minigame_active = false
-				clear_minigame_ui()
-				emit_signal("ingredients_timeout")
-			)
+			tween.finished.connect(_on_last_ingredient_finished)
 
 
 	# Calcular duración total del minijuego para la barra de progreso
@@ -819,6 +809,76 @@ func normalize_ingredient_id(ing_id: String) -> String:
 		return reverse_map[ing_id]
 
 	return ing_id  # Si no es gravitacional, devolver el mismo ID
+
+func _on_last_ingredient_finished() -> void:
+	if not minigame_active:
+		return
+	minigame_active = false
+	clear_minigame_ui()
+	emit_signal("ingredients_timeout")
+
+# ============ GRAVEDAD DEL DÍA ============
+# movement en days.json: conveyor | reverse | wind | rain | float
+
+func _ingredient_start_pos(i: int, start_x: float, end_x: float, table_y: float, viewport_size: Vector2) -> Vector2:
+	var movement: String = DayManager.get_value("movement", "conveyor")
+	match movement:
+		"reverse":
+			# Entra por la derecha
+			return Vector2(end_x, table_y + randf_range(-60.0, 40.0))
+		"rain":
+			# Cae desde arriba de la pantalla
+			return Vector2(randf_range(80.0, viewport_size.x - 120.0), -80.0)
+		"float":
+			# Sube flotando desde abajo
+			return Vector2(randf_range(100.0, viewport_size.x - 120.0), viewport_size.y + 80.0)
+		_:
+			return Vector2(start_x, table_y + randf_range(-60.0, 40.0))
+
+func _animate_ingredient(ingredient: Area2D, i: int, start_pos: Vector2, start_x: float, end_x: float, table_y: float, viewport_size: Vector2, duration: float, spawn_interval: float) -> Tween:
+	var movement: String = DayManager.get_value("movement", "conveyor")
+	var tween := get_tree().create_tween()
+	tween.bind_node(ingredient)
+	if i > 0:
+		tween.tween_interval(spawn_interval * i)
+	match movement:
+		"reverse":
+			tween.tween_property(ingredient, "position:x", start_x, duration).set_trans(Tween.TRANS_LINEAR)
+		"wind":
+			# Ráfagas: zigzag vertical mientras cruza la mesa
+			var steps := 4
+			for step in range(1, steps + 1):
+				var x: float = lerp(start_x, end_x, float(step) / steps)
+				var y: float = table_y + (-110.0 if step % 2 == 1 else 60.0) + randf_range(-25.0, 25.0)
+				tween.tween_property(ingredient, "position", Vector2(x, y), duration / steps).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		"rain":
+			# Cae acelerando (gravedad), rebota en la mesa y se desliza
+			var land_y := table_y + randf_range(-30.0, 40.0)
+			tween.tween_property(ingredient, "position:y", land_y, duration * 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tween.tween_property(ingredient, "position:y", land_y - 50.0, duration * 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tween.tween_property(ingredient, "position:y", land_y, duration * 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tween.tween_property(ingredient, "position:x", start_pos.x + randf_range(-120.0, 120.0), duration * 0.31).set_trans(Tween.TRANS_SINE)
+		"float":
+			# Gravedad invertida: sube con un leve vaivén
+			var up_y := -100.0
+			var half := duration * 0.5
+			tween.tween_property(ingredient, "position", Vector2(start_pos.x + randf_range(-70.0, 70.0), table_y), half).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			tween.tween_property(ingredient, "position", Vector2(start_pos.x + randf_range(-70.0, 70.0), up_y), half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_:
+			tween.tween_property(ingredient, "position:x", end_x, duration).set_trans(Tween.TRANS_LINEAR)
+	tween.tween_callback(ingredient.queue_free)
+	return tween
+
+# Recolorea levemente los ingredientes según la gravedad del día
+func _tint_ingredient_for_day(ingredient: Area2D) -> void:
+	var tints := {
+		"reverse": Color(1.0, 0.96, 0.88),
+		"wind": Color(0.92, 1.0, 0.9),
+		"rain": Color(0.88, 0.93, 1.0),
+		"float": Color(0.96, 0.88, 1.0),
+	}
+	var movement: String = DayManager.get_value("movement", "conveyor")
+	ingredient.modulate = tints.get(movement, Color(1, 1, 1))
 
 func create_clickable_ingredient(ingredient_id: String) -> Area2D:
 	var path = "res://assets/pastry/ingredients/%s.png" % ingredient_id
