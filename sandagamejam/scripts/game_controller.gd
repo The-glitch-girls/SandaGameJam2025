@@ -603,7 +603,6 @@ func create_result_modal(result: Dictionary, sprite: Sprite2D, show_sprite: bool
 # Controles
 
 func reset_game():
-	print("reseteando nivel...")
 	# Reset de variables globales (vidas, tiempo, arrays…)
 	GlobalManager.reset()
 	
@@ -619,7 +618,6 @@ func reset_game():
 	
 # Senales
 func _on_ingredients_minigame_timeout():
-	print("⚠️ EJECUTANDO _on_ingredients_minigame_timeout")
 	# Obtener los resultados
 	var result = check_recipe()
 	
@@ -651,7 +649,6 @@ func _cleanup_minigames():
 	GlobalManager.selected_recipe_idx = -1
 
 func _on_level_cleared():
-	print(">>>> Nivel completado desde GameController")
 	GlobalManager.check_win_condition()
 
 func _on_win():
@@ -670,7 +667,6 @@ func _on_overlay_minigame_started():
 	emit_signal("ingredients_minigame_started")
 
 func _on_overlay_minigame_timeout():
-	print("⚠️ TIMEOUT desde OVERLAY")
 	emit_signal("ingredients_minigame_timeout")
 	_on_ingredients_minigame_timeout() # sigue llamando tu lógica actual
 
@@ -687,7 +683,6 @@ func _on_recipe_selected(recipe_data: Dictionary, ingredients_array: Array) -> v
 			current_level.connect("ingredients_timeout", Callable(self, "_on_level_ingredients_timeout"))
 
 func _on_level_ingredients_timeout() -> void:
-	print("⚠️ TIMEOUT desde NIVEL - Cliente se va sin comida")
 
 	# Detener ingredientes en el nivel
 	if current_level and current_level.has_method("stop_ingredients_minigame"):
@@ -701,7 +696,6 @@ func _on_level_ingredients_timeout() -> void:
 	get_tree().call_group("levels", "show_customer_reaction", false)
 
 func _prepare_final(state: GlobalManager.GameState):
-	print("preparing... ", state )
 	pending_final_state = state
 	
 	# Mostrar feedback (si el overlay está visible)

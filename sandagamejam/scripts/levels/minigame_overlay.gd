@@ -181,7 +181,6 @@ func load_ingredients_assets():
 
 
 func start_ingredient_minigame():
-	print("START MINIGAME... ")
 	emit_signal("ingredients_minigame_started")
 	minigame_started = true
 	var recipe_selected = GlobalManager.current_level_recipes[GlobalManager.selected_recipe_idx]
@@ -262,7 +261,6 @@ func _on_ingredient_area_clicked(_viewport: Node, event: InputEvent, _shape_idx:
 		check_prepare_button()
 	
 func animate_ingredients(ingr_loop: Array) -> void:
-	print("🥣 INICIO MOVIMIENTO HORIZONTAL: ", ingr_loop)
 	var container := recollect_container
 
 	# Ocultar el Bowl (Isaac)
@@ -302,7 +300,6 @@ func animate_ingredients(ingr_loop: Array) -> void:
 
 		if i == ingr_loop.size() - 1:
 			tween.finished.connect(func():
-				print("⚠️ OVERLAY: Último tween terminado, emitiendo timeout")
 				hide_recollect_container()
 				btn_prepare.visible = false
 
@@ -414,7 +411,6 @@ func _on_btn_continue_pressed() -> void:
 	var recipe_selected = GlobalManager.current_level_recipes[GlobalManager.selected_recipe_idx]
 	
 	GlobalManager.selected_recipe_data = recipe_selected
-	print("✅ selected_recipe_data asignado en overlay: ", GlobalManager.selected_recipe_data)
 
 	var array_size = GlobalManager.ingredientes_array_size
 	var ingredients = recipe_selected["ingredients"]
