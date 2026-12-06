@@ -2,6 +2,7 @@
 	"days": [
 		{
 			"id": "day_1",
+			"icon": "ing_002",
 			"customers": 4,
 			"time": 180,
 			"lives": 4,
@@ -31,6 +32,7 @@
 		},
 		{
 			"id": "day_2",
+			"icon": "ing_007",
 			"customers": 5,
 			"time": 210,
 			"lives": 4,
@@ -81,6 +83,7 @@
 		},
 		{
 			"id": "day_3",
+			"icon": "ing_001",
 			"customers": 6,
 			"time": 250,
 			"lives": 4,
@@ -131,6 +134,7 @@
 		},
 		{
 			"id": "day_4",
+			"icon": "ing_202",
 			"customers": 6,
 			"time": 260,
 			"lives": 4,
@@ -181,6 +185,7 @@
 		},
 		{
 			"id": "day_5",
+			"icon": "ing_205",
 			"customers": 7,
 			"time": 300,
 			"lives": 3,

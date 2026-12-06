@@ -47,7 +47,11 @@ func _input(event: InputEvent) -> void:
 		if hovered_btn == btn_jugar:
 			AudioManager.play_click_sfx()
 			GameController.free_children(GameController.current_scene_container)
-			GameController.load_level("res://scenes/menus/intro.tscn")
+			# Si ya hay días jugados, ir directo a elegir el día
+			if DayManager.unlocked_days > 1 or not DayManager.best_scores.is_empty():
+				GameController.load_day_select()
+			else:
+				GameController.load_level("res://scenes/menus/intro.tscn")
 		elif hovered_btn == btn_creditos:
 			AudioManager.play_click_sfx()
 			var credits_modal = preload("res://scenes/menus/Credits.tscn").instantiate()

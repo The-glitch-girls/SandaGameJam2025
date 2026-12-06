@@ -600,6 +600,17 @@ func create_result_modal(result: Dictionary, sprite: Sprite2D, show_sprite: bool
 	tween.tween_property(panel, "scale", Vector2(1, 1), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(panel, "modulate:a", 1.0, 0.2)
 
+# Pantalla de selección de días
+func load_day_select() -> void:
+	if final_screen and is_instance_valid(final_screen):
+		final_screen.queue_free()
+		final_screen = null
+	newton_layer.visible = false
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	free_children(current_scene_container)
+	current_level = null
+	load_level("res://scenes/menus/DaySelect.tscn")
+
 # Empezar un día de la cafetería (índice en days.json)
 func start_day(day_idx: int) -> void:
 	DayManager.current_day_idx = clamp(day_idx, 0, max(DayManager.day_count() - 1, 0))
