@@ -23,7 +23,7 @@ func _ready():
 	btn_salir.mouse_filter = Control.MOUSE_FILTER_STOP
 	btn_salir.disabled = false
 	
-	cursor_hand = load("res://assets/UI/hand_point.png") if ResourceLoader.exists("res://assets/ui/hand_point.png") else null
+	cursor_hand = load("res://assets/ui/hand_point.png") if ResourceLoader.exists("res://assets/ui/hand_point.png") else null
 	Input.set_custom_mouse_cursor(cursor_hand, Input.CURSOR_ARROW, Vector2(16, 16))
 	
 	if GlobalManager.has_signal("language_changed"):
