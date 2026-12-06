@@ -111,6 +111,13 @@ func _mostrar_etiqueta_del_dia() -> void:
 		ui_layer_dl.add_child(day_label)
 	else:
 		add_child(day_label)
+	# Ocultarla cuando termina el día (pantalla final)
+	for sig in ["win", "time_up", "game_over"]:
+		GlobalManager.connect(sig, _hide_day_label)
+
+func _hide_day_label() -> void:
+	if day_label and is_instance_valid(day_label):
+		day_label.visible = false
 
 func _ajustar_fondo():
 	var vp = get_viewport_rect().size
