@@ -1,6 +1,5 @@
 
-# Godot imports
-*.import
+# Godot imports (los .import SÍ se versionan: guardan los UID estables de cada recurso)
 .import/
 .DS_Store
 sandagamejam/addons/talo/settings.cfg

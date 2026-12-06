@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://b8grgd7fhx8tm" path="res://assets/ui/interact-btn.png" id="7_3v14m"]
 [ext_resource type="LabelSettings" uid="uid://i5q50xw1j3v2" path="res://custom_resources/Ranking.tres" id="7_u5ho7"]
 [ext_resource type="Texture2D" uid="uid://btnxosfk6ubgs" path="res://assets/ui/interact-btn-pressed.png" id="8_nsh0p"]
-[ext_resource type="Texture2D" uid="uid://wx05g052vlmx" path="res://assets/ui/interact-btn-disabled.png" id="9_l1772"]
+[ext_resource type="Texture2D" uid="uid://nefnaqulxs8j" path="res://assets/ui/interact-btn-disabled.png" id="9_l1772"]
 [ext_resource type="LabelSettings" uid="uid://jdv1bfj4iff7" path="res://custom_resources/InteractionButtonLabels.tres" id="10_kmylr"]
 
 [sub_resource type="Animation" id="Animation_gh2yv"]
