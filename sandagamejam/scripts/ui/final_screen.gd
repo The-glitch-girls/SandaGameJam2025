@@ -144,6 +144,7 @@ func add_day_summary() -> void:
 	if current_state == GlobalManager.GameState.WIN:
 		lines.append(DayManager.label("all_complete") if DayManager.is_last_day() else DayManager.label("day_complete"))
 	lines.append("%s: %d/%d" % [DayManager.label("served"), min(served, total), total])
+	lines.append("%s: +%d" % [DayManager.label("tips_today"), DayManager.tips_today])
 	if day_unlocked_now:
 		lines.append(DayManager.label("new_day_unlocked"))
 	var summary := Label.new()
@@ -328,12 +329,13 @@ func _on_AnimationPlayer_animation_finished(anim_name):
 func _on_btn_play_again_pressed() -> void:
 	queue_free()
 	AudioManager.play_click_sfx()
+	# Entre días se pasa por la tienda para gastar las propinas
 	if current_state != GlobalManager.GameState.WIN:
-		GameController.start_day(DayManager.current_day_idx)
+		GameController.load_shop(DayManager.current_day_idx)
 	elif DayManager.is_last_day():
-		GameController.load_day_select()
+		GameController.load_shop(-1)
 	else:
-		GameController.start_day(DayManager.current_day_idx + 1)
+		GameController.load_shop(DayManager.current_day_idx + 1)
 
 func _on_btn_back_to_menu_pressed() -> void:
 	queue_free()

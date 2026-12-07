@@ -150,16 +150,24 @@ func _label(text: String, font: FontFile, font_size: int, color: Color, wrap: bo
 	return l
 
 func _build_back_button() -> void:
-	var btn := TextureButton.new()
-	btn.texture_normal = load("res://assets/ui/interact-btn.png")
-	btn.texture_pressed = load("res://assets/ui/interact-btn-pressed.png")
-	btn.position = Vector2((size.x - 247) / 2.0, size.y - 100)
-	var l := _label(DayManager.label("back"), macondo, 24, CREAM)
-	l.size = Vector2(247, 76)
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	btn.add_child(l)
-	btn.pressed.connect(_on_back_pressed)
-	add_child(btn)
+	# Volver y Tienda, uno al lado del otro
+	var x := (size.x - (247 * 2 + 24)) / 2.0
+	for b in [[DayManager.label("back"), _on_back_pressed], [DayManager.label("shop_button"), _on_shop_pressed]]:
+		var btn := TextureButton.new()
+		btn.texture_normal = load("res://assets/ui/interact-btn.png")
+		btn.texture_pressed = load("res://assets/ui/interact-btn-pressed.png")
+		btn.position = Vector2(x, size.y - 100)
+		var l := _label(b[0], macondo, 24, CREAM)
+		l.size = Vector2(247, 76)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		btn.add_child(l)
+		btn.pressed.connect(b[1])
+		add_child(btn)
+		x += 247 + 24
+
+func _on_shop_pressed() -> void:
+	AudioManager.play_click_sfx()
+	GameController.load_shop(-1)
 
 func _on_card_hover(card: TextureButton, hovering: bool) -> void:
 	if card.disabled:
