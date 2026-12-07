@@ -689,9 +689,9 @@ func create_recipe_display(recipe_data: Dictionary) -> void:
 
 	# Titulo
 	var title = Label.new()
-	title.text = "Receta:"
+	title.text = DayManager.label("recipe") + ":"
 	if portions_total > 1:
-		title.text = "Receta: %d/%d" % [portions_total - portions_remaining + 1, portions_total]
+		title.text = "%s: %d/%d" % [DayManager.label("recipe"), portions_total - portions_remaining + 1, portions_total]
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", Color(1, 0.9, 0.6))
 	vbox.add_child(title)
