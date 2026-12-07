@@ -1312,6 +1312,13 @@ func _dress_boss(data: Dictionary) -> void:
 	current_customer.scale = Vector2(s, s)
 	if current_customer.sprite:
 		current_customer.sprite.self_modulate = Color(String(data.get("boss_tint", "#ffffff")))
+		# Recolor: gira el tono del arte original (p. ej. capa morada → carmesí)
+		var hue := float(data.get("boss_hue_shift", 0.0))
+		if hue != 0.0:
+			var mat := ShaderMaterial.new()
+			mat.shader = load("res://scripts/customer/hue_shift.gdshader")
+			mat.set_shader_parameter("shift", hue)
+			current_customer.sprite.material = mat
 	current_customer.patience_limit *= float(data.get("boss_patience_mult", 1.0))
 	_show_boss_banner(data.get("boss_name", {}))
 

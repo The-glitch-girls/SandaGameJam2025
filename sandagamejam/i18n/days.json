@@ -289,7 +289,8 @@
 			"boss": {
 				"character_id": "grimhilde",
 				"scale": 1.15,
-				"tint": "#ffd9f2",
+				"tint": "#fff0f0",
+				"hue_shift": -0.12,
 				"patience_mult": 1.6,
 				"recipe_chain": ["recipe_003", "recipe_004"],
 				"name": {
