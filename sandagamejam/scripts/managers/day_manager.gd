@@ -100,6 +100,9 @@ func apply_day_settings() -> void:
 func build_customer_queue(combinations: Array) -> Array:
 	var day := get_day()
 	var count := int(day.get("customers", combinations.size()))
+	var boss: Dictionary = day.get("boss", {})
+	if not boss.is_empty():
+		count -= 1  # la jefa es la última clienta del día
 	var visit_texts: Dictionary = day.get("visit_texts", {})
 	var queue: Array = []
 	var seen: Dictionary = {}
@@ -133,7 +136,48 @@ func build_customer_queue(combinations: Array) -> Array:
 		customer["portions"] = 2
 		for lang in customer["texts"].keys():
 			customer["texts"][lang] += " " + String(double_order_text.get(lang, ""))
+
+	if not boss.is_empty():
+		var boss_customer := _build_boss(boss, combinations)
+		if not boss_customer.is_empty():
+			# Que la jefa no llegue justo después de su versión normal
+			var boss_char: String = boss_customer["character_id"]
+			if queue.size() > 1 and queue[-1]["character_id"] == boss_char:
+				for i in range(queue.size() - 2, -1, -1):
+					if queue[i]["character_id"] != boss_char:
+						var tmp = queue[i]
+						queue[i] = queue[-1]
+						queue[-1] = tmp
+						break
+			queue.append(boss_customer)
 	return queue
+
+# La jefa: un personaje existente, más grande y recoloreado, que pide su
+# receta y después las de recipe_chain, una tras otra.
+func _build_boss(boss: Dictionary, combinations: Array) -> Dictionary:
+	for combo in combinations:
+		if combo.get("character_id", "") == boss.get("character_id", ""):
+			var customer: Dictionary = combo.duplicate(true)
+			customer["boss"] = true
+			customer["texts"] = boss.get("texts", customer["texts"]).duplicate()
+			customer["boss_name"] = boss.get("name", {})
+			customer["recipe_chain"] = boss.get("recipe_chain", []).duplicate()
+			customer["portions"] = 1 + customer["recipe_chain"].size()
+			customer["boss_scale"] = float(boss.get("scale", 1.0))
+			customer["boss_tint"] = String(boss.get("tint", "#ffffff"))
+			customer["boss_hue_shift"] = float(boss.get("hue_shift", 0.0))
+			customer["boss_patience_mult"] = float(boss.get("patience_mult", 1.0))
+			return customer
+	push_error("No existe el personaje de la jefa: %s" % boss.get("character_id", ""))
+	return {}
+
+# Movimiento de un ingrediente: el del día, o uno al azar si es "mix"
+func pick_movement() -> String:
+	var movement: String = get_value("movement", "conveyor")
+	if movement != "mix":
+		return movement
+	var options: Array = get_value("movements", ["conveyor"])
+	return String(options[randi() % options.size()])
 
 # Ingredientes que pasan por la mesa: los de la receta + objetos falsos
 # del día (+ manías del cliente) + gravitacionales si perdiste vidas

@@ -3,7 +3,8 @@
 # existe (fondo, papel arrugado, ingredientes) a partir de days.json.
 extends Control
 
-const CARD_SIZE := Vector2(196, 330)
+# Se angosta si hay más días de los que caben (6 días o más)
+var CARD_SIZE := Vector2(196, 330)
 const CARD_GAP := 18.0
 const BROWN := Color("#3b2414")
 const CREAM := Color("#fff4dc")
@@ -14,6 +15,9 @@ var cards: Array = []
 
 func _ready() -> void:
 	size = get_viewport_rect().size
+	var count := DayManager.day_count()
+	var max_w: float = (size.x - 40.0 - (count - 1) * CARD_GAP) / maxi(count, 1)
+	CARD_SIZE.x = min(CARD_SIZE.x, max_w)
 	_build_background()
 	_build_title()
 	_build_cards()
