@@ -595,7 +595,10 @@ func create_result_modal(result: Dictionary, sprite: Sprite2D, show_sprite: bool
 	# Animación de entrada
 	panel.scale = Vector2(0.8, 0.8)
 	panel.modulate.a = 0
-	var tween = create_tween()
+	# El juego está en pausa: la animación corre en la pantalla de pausa
+	# (PROCESS_MODE_ALWAYS); con create_tween() del controlador se quedaba
+	# congelada y el panel nunca aparecía.
+	var tween = pause_screen.create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(panel, "scale", Vector2(1, 1), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(panel, "modulate:a", 1.0, 0.2)
@@ -895,7 +898,10 @@ func create_pause_screen() -> void:
 	# Animacion de entrada
 	panel.scale = Vector2(0.8, 0.8)
 	panel.modulate.a = 0
-	var tween = create_tween()
+	# El juego está en pausa: la animación corre en la pantalla de pausa
+	# (PROCESS_MODE_ALWAYS); con create_tween() del controlador se quedaba
+	# congelada y el panel nunca aparecía.
+	var tween = pause_screen.create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(panel, "scale", Vector2(1, 1), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(panel, "modulate:a", 1.0, 0.2)
