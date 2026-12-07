@@ -48,6 +48,8 @@ var tips_label: Label = null
 # Pedido doble (para llevar): cuántas porciones faltan preparar
 var portions_total: int = 1
 var portions_remaining: int = 1
+# Jefa: lo recolectado en su primera receta (la que se valida al final)
+var boss_first_collected: Array = []
 
 # Escena del nivel base
 func _ready():
@@ -179,7 +181,10 @@ func spawn_next_customer():
 	current_customer.patience_limit = DayManager.get_patience(next.get("character_id", ""))
 	portions_total = int(next.get("portions", 1))
 	portions_remaining = portions_total
+	boss_first_collected = []
 	characters.add_child(current_customer)
+	if next.get("boss", false):
+		_dress_boss(next)
 	
 	# Conectar señales
 	current_customer.arrived_at_center.connect(_on_customer_seated)
@@ -1088,9 +1093,15 @@ func auto_prepare_dish() -> void:
 
 	# Pedido doble: otra tanda de ingredientes antes de cocinar
 	portions_remaining -= 1
+	var chain: Array = GlobalManager.current_customer.get("recipe_chain", [])
+	if not chain.is_empty() and portions_remaining == portions_total - 1:
+		boss_first_collected = GlobalManager.collected_ingredients.duplicate()
 	if portions_remaining > 0:
 		_start_next_portion()
 		return
+	# Jefa: se juzga su propia receta (la primera); las otras ya se completaron
+	if not chain.is_empty():
+		GlobalManager.collected_ingredients = boss_first_collected.duplicate()
 
 	# Hacer que Newton cocine
 	GameController.make_newton_cook()
@@ -1101,6 +1112,13 @@ func _start_next_portion() -> void:
 		create_celebration_effect(current_customer.global_position)
 	await get_tree().create_timer(0.8).timeout
 	var recipe: Dictionary = GlobalManager.selected_recipe_data
+	# Jefa: después de su receta vienen las de recipe_chain
+	var chain: Array = GlobalManager.current_customer.get("recipe_chain", [])
+	var chain_idx := portions_total - portions_remaining - 1
+	if chain_idx >= 0 and chain_idx < chain.size():
+		var chained := _find_recipe(String(chain[chain_idx]))
+		if not chained.is_empty():
+			recipe = chained
 	if recipe.is_empty() or not is_inside_tree():
 		return
 	var loop := DayManager.build_ingredient_loop(recipe["ingredients"], GlobalManager.ingredientes_array_size)
@@ -1279,3 +1297,51 @@ func create_celebration_effect(pos: Vector2) -> void:
 		c_tween.tween_property(circle, "modulate:a", 0.0, 0.8).set_delay(0.2)
 		c_tween.set_parallel(false)
 		c_tween.tween_callback(circle.queue_free)
+
+# ============ JEFA DEL DÍA ============
+
+func _find_recipe(recipe_id: String) -> Dictionary:
+	for r in GlobalManager.current_level_recipes:
+		if r.get("id", "") == recipe_id:
+			return r
+	return {}
+
+# Mismo arte del personaje, pero más grande, recoloreado y con más paciencia
+func _dress_boss(data: Dictionary) -> void:
+	var s: float = float(data.get("boss_scale", 1.0))
+	current_customer.scale = Vector2(s, s)
+	if current_customer.sprite:
+		current_customer.sprite.self_modulate = Color(String(data.get("boss_tint", "#ffffff")))
+	current_customer.patience_limit *= float(data.get("boss_patience_mult", 1.0))
+	_show_boss_banner(data.get("boss_name", {}))
+
+func _show_boss_banner(names: Dictionary) -> void:
+	var text := String(names.get(GlobalManager.game_language, names.get("es", "")))
+	if text == "":
+		return
+	var banner := Label.new()
+	banner.text = text
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.add_theme_font_override("font", load("res://assets/fonts/Macondo/Macondo-Regular.ttf"))
+	banner.add_theme_font_size_override("font_size", 56)
+	banner.add_theme_color_override("font_color", Color("#ffd75e"))
+	banner.add_theme_color_override("font_outline_color", Color("#3b2414"))
+	banner.add_theme_constant_override("outline_size", 14)
+	var vp := get_viewport_rect().size
+	banner.size = Vector2(vp.x, 90)
+	banner.position = Vector2(0, vp.y * 0.30)
+	banner.pivot_offset = banner.size / 2.0
+	banner.scale = Vector2(0.6, 0.6)
+	banner.modulate.a = 0.0
+	var ui_layer = $UILayer
+	if ui_layer:
+		ui_layer.add_child(banner)
+	else:
+		add_child(banner)
+	AudioManager.play_win_sfx()
+	var tween := banner.create_tween()
+	tween.tween_property(banner, "modulate:a", 1.0, 0.25)
+	tween.parallel().tween_property(banner, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(1.8)
+	tween.tween_property(banner, "modulate:a", 0.0, 0.4)
+	tween.tween_callback(banner.queue_free)
