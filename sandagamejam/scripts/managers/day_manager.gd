@@ -239,9 +239,9 @@ func load_upgrades() -> void:
 # Propina de un cliente atendido: la del día por cada porción, y un extra
 # si lo atendiste rápido (antes de fast_seconds de espera).
 func earn_tip(wait_seconds: float, portions: int) -> Dictionary:
-	var base := int(get_value("tip", 0)) * max(portions, 1)
-	var fast := wait_seconds <= float(tip_rules.get("fast_seconds", 12))
-	var amount := base
+	var base: int = int(get_value("tip", 0)) * maxi(portions, 1)
+	var fast: bool = wait_seconds <= float(tip_rules.get("fast_seconds", 12))
+	var amount: int = base
 	if fast:
 		amount += int(round(base * float(tip_rules.get("fast_bonus", 0.5))))
 	add_coins(amount)
@@ -249,7 +249,7 @@ func earn_tip(wait_seconds: float, portions: int) -> Dictionary:
 	return {"amount": amount, "fast": fast}
 
 func add_coins(amount: int) -> void:
-	coins = max(0, coins + amount)
+	coins = maxi(0, coins + amount)
 	tips_changed.emit(coins)
 	save_progress()
 
