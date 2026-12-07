@@ -157,7 +157,7 @@
 			},
 			"description": {
 				"es": "¡La gravedad se puso intensa! Los ingredientes caen del techo. Algunos clientes piden doble porción para llevar.",
-				"en": "Gravity got intense! Ingredients fall from the ceiling. Some customers order a double portion to go.",
+				"en": "Gravity has gone wild! Ingredients fall from the ceiling. Some customers order a double portion to go.",
 				"fr": "La gravité s'emballe ! Les ingrédients tombent du plafond. Certains clients commandent une double portion à emporter."
 			},
 			"visit_texts": {
@@ -168,7 +168,7 @@
 				},
 				"grimhilde": {
 					"es": "¡Llueven manzanas y ninguna es la mía! ¡Necesito encontrar la perfecta antes de que se acabe el día!",
-					"en": "It's raining apples and none of them is mine! I need to find the perfect one before the day ends!",
+					"en": "It's raining apples and none of them is the one! I need to find the perfect one before the day ends!",
 					"fr": "Il pleut des pommes et aucune n'est la mienne ! Je dois trouver la parfaite avant la fin de la journée !"
 				},
 				"renemagritte": {
@@ -208,8 +208,8 @@
 			},
 			"description": {
 				"es": "Newton está desconcertado: todo sube flotando desde la mesa. Empiezas con una vida menos, pero los ingredientes gravitacionales aparecen desde el inicio.",
-				"en": "Newton is baffled: everything floats up from the table. You start with one life less, but gravitational ingredients appear from the start.",
-				"fr": "Newton est perplexe : tout s'envole depuis la table. Tu commences avec une vie en moins, mais les ingrédients gravitationnels apparaissent dès le début."
+				"en": "Newton is baffled: everything floats up from the table. You start with one fewer life, but gravitational ingredients appear from the start.",
+				"fr": "Newton est perplexe : tout s'envole de la table. Tu commences avec une vie en moins, mais les ingrédients gravitationnels apparaissent dès le début."
 			},
 			"visit_texts": {
 				"adalovelace": {

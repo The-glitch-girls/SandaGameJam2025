@@ -62,7 +62,7 @@
 				"score": "Score:",
 				},
 			"final_screen": {
-				"win": "Win!",
+				"win": "Well done!",
 				"time_up": "Time's up!",
 				"game_over": "Oh no! :(",
 			},
@@ -106,12 +106,12 @@
 			"idioma":"Langue",
 			"resolucion":"Résolution d’écran",
 			"ranking": {
-				"name": "Ton nom:",
-				"score": "Score:",
+				"name": "Ton nom :",
+				"score": "Score :",
 				},
 			"final_screen": {
-				"win": "Bravo!",
-				"time_up": "Trop!",
+				"win": "Bravo !",
+				"time_up": "Temps écoulé !",
 				"game_over": "Oh non :("
 			},
 			"play_again": "Rejouer",
@@ -119,7 +119,7 @@
 			"pause": {
 				"title": "PAUSE",
 				"continue": "Reprendre",
-				"restart": "Recommencer le jour",
+				"restart": "Recommencer la journée",
 				"main_menu": "Menu principal"
 			},
 			"days": {
@@ -135,7 +135,7 @@
 				"rules": "Manies des clients",
 				"served": "Clients servis",
 				"next_day": "Jour suivant",
-				"retry_day": "Rejouer le jour",
+				"retry_day": "Rejouer la journée",
 				"choose_other": "Choisir un jour",
 				"back": "Retour",
 				"day_complete": "Journée terminée !",
