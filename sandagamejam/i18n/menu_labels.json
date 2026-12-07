@@ -20,6 +20,12 @@
 			},
 			"play_again": "Volver a jugar",
 			"back_to_menu": "Menú principal",
+			"pause": {
+				"title": "PAUSA",
+				"continue": "Continuar",
+				"restart": "Reiniciar día",
+				"main_menu": "Menú principal"
+			},
 			"days": {
 				"day": "Día",
 				"choose_day": "Elige un día",
@@ -62,6 +68,12 @@
 			},
 			"play_again": "Play again",
 			"back_to_menu": "Main menu",
+			"pause": {
+				"title": "PAUSED",
+				"continue": "Resume",
+				"restart": "Restart day",
+				"main_menu": "Main menu"
+			},
 			"days": {
 				"day": "Day",
 				"choose_day": "Choose a day",
@@ -104,6 +116,12 @@
 			},
 			"play_again": "Rejouer",
 			"back_to_menu": "Menu principal",
+			"pause": {
+				"title": "PAUSE",
+				"continue": "Reprendre",
+				"restart": "Recommencer le jour",
+				"main_menu": "Menu principal"
+			},
 			"days": {
 				"day": "Jour",
 				"choose_day": "Choisis un jour",
