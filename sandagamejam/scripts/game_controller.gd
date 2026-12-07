@@ -806,6 +806,7 @@ func pause_game() -> void:
 	is_paused = true
 	get_tree().paused = true
 	create_pause_screen()
+	_sync_pause_icon()
 
 func resume_game() -> void:
 	if not is_paused:
@@ -814,6 +815,12 @@ func resume_game() -> void:
 	is_paused = false
 	get_tree().paused = false
 	hide_pause_screen()
+	_sync_pause_icon()
+
+func _sync_pause_icon() -> void:
+	var ui = UILayerManager.ui_layer_instance
+	if ui and is_instance_valid(ui) and ui.has_method("sync_pause_icon"):
+		ui.sync_pause_icon()
 
 func create_pause_screen() -> void:
 	if pause_screen and is_instance_valid(pause_screen):

@@ -147,13 +147,19 @@ func _on_btn_help_pressed() -> void:
 	if GameController and not GlobalManager.is_minigame_overlay_visible:
 		GameController.show_minigame("res://scenes/minigames/MinigameOverlay.tscn")
 
+# El botón de pausa abre el mismo menú de pausa que la tecla ESC
 func _on_pause_btn_pressed() -> void:
-	if get_tree().paused:
+	if GameController.is_paused:
+		GameController.resume_game()
+	elif get_tree().paused:
 		get_tree().paused = false
-		pause_btn.texture_normal = pause_texture
 	else:
-		get_tree().paused = true
-		pause_btn.texture_normal = play_texture
+		GameController.pause_game()
+	sync_pause_icon()
+
+func sync_pause_icon() -> void:
+	if pause_btn:
+		pause_btn.texture_normal = play_texture if get_tree().paused else pause_texture
 	
 func _on_hide_ui():
 	visible = false
