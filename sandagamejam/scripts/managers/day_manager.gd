@@ -140,6 +140,15 @@ func build_customer_queue(combinations: Array) -> Array:
 	if not boss.is_empty():
 		var boss_customer := _build_boss(boss, combinations)
 		if not boss_customer.is_empty():
+			# Que la jefa no llegue justo después de su versión normal
+			var boss_char: String = boss_customer["character_id"]
+			if queue.size() > 1 and queue[-1]["character_id"] == boss_char:
+				for i in range(queue.size() - 2, -1, -1):
+					if queue[i]["character_id"] != boss_char:
+						var tmp = queue[i]
+						queue[i] = queue[-1]
+						queue[-1] = tmp
+						break
 			queue.append(boss_customer)
 	return queue
 
@@ -156,6 +165,7 @@ func _build_boss(boss: Dictionary, combinations: Array) -> Dictionary:
 			customer["portions"] = 1 + customer["recipe_chain"].size()
 			customer["boss_scale"] = float(boss.get("scale", 1.0))
 			customer["boss_tint"] = String(boss.get("tint", "#ffffff"))
+			customer["boss_hue_shift"] = float(boss.get("hue_shift", 0.0))
 			customer["boss_patience_mult"] = float(boss.get("patience_mult", 1.0))
 			return customer
 	push_error("No existe el personaje de la jefa: %s" % boss.get("character_id", ""))
