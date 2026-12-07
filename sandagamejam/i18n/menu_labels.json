@@ -12,6 +12,7 @@
 			"ranking": {
 				"name": "Tu nombre:",
 				"score": "Puntaje:",
+				"empty": "¡Sé el primero en el ranking!",
 				},
 			"final_screen": {
 				"win": "¡Bien!",
@@ -20,6 +21,12 @@
 			},
 			"play_again": "Volver a jugar",
 			"back_to_menu": "Menú principal",
+			"pause": {
+				"title": "PAUSA",
+				"continue": "Continuar",
+				"restart": "Reiniciar día",
+				"main_menu": "Menú principal"
+			},
 			"days": {
 				"day": "Día",
 				"choose_day": "Elige un día",
@@ -38,7 +45,8 @@
 				"back": "Volver",
 				"day_complete": "¡Día completado!",
 				"all_complete": "¡Terminaste todos los días!",
-				"new_day_unlocked": "¡Nuevo día desbloqueado!"
+				"new_day_unlocked": "¡Nuevo día desbloqueado!",
+				"recipe": "Receta"
 			}
 		},
 	"en":
@@ -54,14 +62,21 @@
 			"ranking": {
 				"name": "Your name:",
 				"score": "Score:",
+				"empty": "Be the first on the leaderboard!",
 				},
 			"final_screen": {
-				"win": "Win!",
+				"win": "Well done!",
 				"time_up": "Time's up!",
 				"game_over": "Oh no! :(",
 			},
 			"play_again": "Play again",
 			"back_to_menu": "Main menu",
+			"pause": {
+				"title": "PAUSED",
+				"continue": "Resume",
+				"restart": "Restart day",
+				"main_menu": "Main menu"
+			},
 			"days": {
 				"day": "Day",
 				"choose_day": "Choose a day",
@@ -80,7 +95,8 @@
 				"back": "Back",
 				"day_complete": "Day complete!",
 				"all_complete": "You finished every day!",
-				"new_day_unlocked": "New day unlocked!"
+				"new_day_unlocked": "New day unlocked!",
+				"recipe": "Recipe"
 			}
 		},
 	"fr":
@@ -94,16 +110,23 @@
 			"idioma":"Langue",
 			"resolucion":"Résolution d’écran",
 			"ranking": {
-				"name": "Ton nom:",
-				"score": "Score:",
+				"name": "Ton nom :",
+				"score": "Score :",
+				"empty": "Sois le premier au classement !",
 				},
 			"final_screen": {
-				"win": "Bravo!",
-				"time_up": "Trop!",
+				"win": "Bravo !",
+				"time_up": "Temps écoulé !",
 				"game_over": "Oh non :("
 			},
 			"play_again": "Rejouer",
 			"back_to_menu": "Menu principal",
+			"pause": {
+				"title": "PAUSE",
+				"continue": "Reprendre",
+				"restart": "Recommencer la journée",
+				"main_menu": "Menu principal"
+			},
 			"days": {
 				"day": "Jour",
 				"choose_day": "Choisis un jour",
@@ -117,12 +140,13 @@
 				"rules": "Manies des clients",
 				"served": "Clients servis",
 				"next_day": "Jour suivant",
-				"retry_day": "Rejouer le jour",
+				"retry_day": "Rejouer la journée",
 				"choose_other": "Choisir un jour",
 				"back": "Retour",
 				"day_complete": "Journée terminée !",
 				"all_complete": "Tu as terminé tous les jours !",
-				"new_day_unlocked": "Nouveau jour débloqué !"
+				"new_day_unlocked": "Nouveau jour débloqué !",
+				"recipe": "Recette"
 			}
 		}
 }

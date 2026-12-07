@@ -803,6 +803,7 @@ func pause_game() -> void:
 	is_paused = true
 	get_tree().paused = true
 	create_pause_screen()
+	_sync_pause_icon()
 
 func resume_game() -> void:
 	if not is_paused:
@@ -811,6 +812,12 @@ func resume_game() -> void:
 	is_paused = false
 	get_tree().paused = false
 	hide_pause_screen()
+	_sync_pause_icon()
+
+func _sync_pause_icon() -> void:
+	var ui = UILayerManager.ui_layer_instance
+	if ui and is_instance_valid(ui) and ui.has_method("sync_pause_icon"):
+		ui.sync_pause_icon()
 
 func create_pause_screen() -> void:
 	if pause_screen and is_instance_valid(pause_screen):
@@ -860,7 +867,7 @@ func create_pause_screen() -> void:
 
 	# Titulo
 	var title = Label.new()
-	title.text = "PAUSA"
+	title.text = _pause_label("title", "PAUSA")
 	title.add_theme_font_size_override("font_size", 42)
 	title.add_theme_color_override("font_color", Color(1, 0.9, 0.6))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -872,18 +879,18 @@ func create_pause_screen() -> void:
 	vbox.add_child(spacer)
 
 	# Botones
-	var btn_continue = create_pause_button("Continuar")
+	var btn_continue = create_pause_button(_pause_label("continue", "Continuar"))
 	btn_continue.pressed.connect(resume_game)
 	vbox.add_child(btn_continue)
 
-	var btn_restart = create_pause_button("Reiniciar")
+	var btn_restart = create_pause_button(_pause_label("restart", "Reiniciar día"))
 	btn_restart.pressed.connect(func():
 		resume_game()
-		reset_game()
+		_restart_current_day()
 	)
 	vbox.add_child(btn_restart)
 
-	var btn_menu = create_pause_button("Menu Principal")
+	var btn_menu = create_pause_button(_pause_label("main_menu", "Menú principal"))
 	btn_menu.pressed.connect(func():
 		resume_game()
 		load_main_menu()
@@ -895,10 +902,27 @@ func create_pause_screen() -> void:
 	# Animacion de entrada
 	panel.scale = Vector2(0.8, 0.8)
 	panel.modulate.a = 0
-	var tween = create_tween()
+	# El juego está en pausa: la animación corre en la pantalla de pausa
+	# (PROCESS_MODE_ALWAYS); con create_tween() del controlador se quedaba
+	# congelada y el panel nunca aparecía.
+	var tween = pause_screen.create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(panel, "scale", Vector2(1, 1), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(panel, "modulate:a", 1.0, 0.2)
+
+# Textos de la pausa desde menu_labels.json → "pause"
+func _pause_label(key: String, fallback: String) -> String:
+	GlobalManager.load_texts()
+	var labels: Dictionary = GlobalManager.menu_labels.get(GlobalManager.game_language, GlobalManager.menu_labels.get("es", {}))
+	return String(labels.get("pause", {}).get(key, fallback))
+
+# Reinicia el día actual desde cero (misma lógica que «Reintentar día»)
+func _restart_current_day() -> void:
+	if current_minigame and is_instance_valid(current_minigame):
+		current_minigame.queue_free()
+		current_minigame = null
+	_cleanup_minigames()
+	start_day(DayManager.current_day_idx)
 
 func create_pause_button(text: String) -> Button:
 	var btn = Button.new()

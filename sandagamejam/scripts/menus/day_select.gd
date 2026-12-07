@@ -73,7 +73,8 @@ func _create_card(idx: int) -> TextureButton:
 	card.pivot_offset = CARD_SIZE / 2.0
 	card.disabled = not unlocked
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	card.self_modulate = Color(1, 1, 1) if unlocked else Color(0.55, 0.52, 0.5)
+	# Bloqueado: el papel se ve apagado pero se sigue leyendo
+	card.self_modulate = Color(1, 1, 1) if unlocked else Color(0.8, 0.76, 0.72)
 
 	var vbox := VBoxContainer.new()
 	vbox.position = Vector2(14, 18)
@@ -96,7 +97,9 @@ func _create_card(idx: int) -> TextureButton:
 	icon.custom_minimum_size = Vector2(0, 92)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not unlocked:
-		icon.modulate = Color(0.2, 0.2, 0.2, 0.7)
+		# Ícono en gris (shader), visible pero claramente bloqueado
+		icon.material = _grayscale_material()
+		icon.modulate = Color(1, 1, 1, 0.85)
 	vbox.add_child(icon)
 
 	var mins := int(day.get("time", 180)) / 60
@@ -117,6 +120,21 @@ func _create_card(idx: int) -> TextureButton:
 	card.mouse_entered.connect(_on_card_hover.bind(card, true))
 	card.mouse_exited.connect(_on_card_hover.bind(card, false))
 	return card
+
+func _grayscale_material() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type canvas_item;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV) * COLOR;
+	float g = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+	g = 0.35 + 0.65 * g;
+	COLOR = vec4(vec3(g) * vec3(0.95, 0.88, 0.78), c.a);
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	return mat
 
 func _label(text: String, font: FontFile, font_size: int, color: Color, wrap: bool = false, min_h: float = 0.0) -> Label:
 	var l := Label.new()

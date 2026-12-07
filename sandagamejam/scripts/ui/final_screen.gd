@@ -270,7 +270,7 @@ func show_ranking():
 
 	if cached_entries.size() == 0:
 		var empty_label = Label.new()
-		empty_label.text = "¡Sé el primero en el ranking!"
+		empty_label.text = menu_labels["ranking"].get("empty", "¡Sé el primero en el ranking!")
 		empty_label.label_settings = ranking_label_settings
 		ranking_container.add_child(empty_label)
 	
