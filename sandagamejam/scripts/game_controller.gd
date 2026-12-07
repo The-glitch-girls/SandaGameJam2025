@@ -611,6 +611,18 @@ func load_day_select() -> void:
 	current_level = null
 	load_level("res://scenes/menus/DaySelect.tscn")
 
+# Tienda entre días. next_day_idx = día que abre el botón principal (-1 = ninguno)
+func load_shop(next_day_idx: int = -1) -> void:
+	DayManager.shop_next_day = next_day_idx
+	if final_screen and is_instance_valid(final_screen):
+		final_screen.queue_free()
+		final_screen = null
+	newton_layer.visible = false
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	free_children(current_scene_container)
+	current_level = null
+	load_level("res://scenes/menus/Shop.tscn")
+
 # Empezar un día de la cafetería (índice en days.json)
 func start_day(day_idx: int) -> void:
 	DayManager.current_day_idx = clamp(day_idx, 0, max(DayManager.day_count() - 1, 0))
