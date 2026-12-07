@@ -72,6 +72,8 @@ func _on_tips_changed(total: int) -> void:
 
 func _build_cards(animate: bool = false) -> void:
 	for c in cards_box.get_children():
+		# Se quita ya del árbol para que la carta nueva conserve su nombre
+		cards_box.remove_child(c)
 		c.queue_free()
 	var list: Array = DayManager.upgrades
 	var count := list.size()
