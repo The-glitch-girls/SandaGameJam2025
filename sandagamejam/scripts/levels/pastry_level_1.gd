@@ -887,12 +887,34 @@ func _ingredient_start_pos(i: int, start_x: float, end_x: float, table_y: float,
 			return Vector2(end_x, table_y + randf_range(-60.0, 40.0))
 		"rain":
 			# Cae desde arriba de la pantalla
-			return Vector2(randf_range(80.0, viewport_size.x - 120.0), -80.0)
+			return Vector2(_free_column_x(80.0, viewport_size.x - 240.0), -80.0)
 		"float":
 			# Sube flotando desde abajo
-			return Vector2(randf_range(100.0, viewport_size.x - 120.0), viewport_size.y + 80.0)
+			return Vector2(_free_column_x(100.0, viewport_size.x - 240.0), viewport_size.y + 80.0)
 		_:
 			return Vector2(start_x, table_y + randf_range(-60.0, 40.0))
+
+# X al azar fuera de la franja del HUD (corazones y reloj) para que lo que
+# cae o sube no pase por encima del tiempo; a la derecha queda la receta.
+func _free_column_x(min_x: float, max_x: float) -> float:
+	var hud_min := 380.0
+	var hud_max := 780.0
+	var ui = UILayerManager.ui_layer_instance
+	if ui and is_instance_valid(ui):
+		var hud = ui.get_node_or_null("GameHUD/HUDContainer")
+		if hud:
+			var r: Rect2 = hud.get_global_rect()
+			hud_min = r.position.x
+			hud_max = r.end.x
+	# Margen: el sprite mide ~90 px y en "float" se desvía hasta 25 px
+	hud_min -= 75.0
+	hud_max += 75.0
+	var left: float = max(0.0, hud_min - min_x)
+	var right: float = max(0.0, max_x - hud_max)
+	if left + right <= 0.0:
+		return randf_range(min_x, max_x)
+	var t := randf_range(0.0, left + right)
+	return min_x + t if t < left else hud_max + (t - left)
 
 func _animate_ingredient(ingredient: Area2D, i: int, start_pos: Vector2, start_x: float, end_x: float, table_y: float, viewport_size: Vector2, duration: float, spawn_interval: float) -> Tween:
 	var movement: String = DayManager.get_value("movement", "conveyor")
@@ -921,8 +943,8 @@ func _animate_ingredient(ingredient: Area2D, i: int, start_pos: Vector2, start_x
 			# Gravedad invertida: sube con un leve vaivén
 			var up_y := -100.0
 			var half := duration * 0.5
-			tween.tween_property(ingredient, "position", Vector2(start_pos.x + randf_range(-70.0, 70.0), table_y), half).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-			tween.tween_property(ingredient, "position", Vector2(start_pos.x + randf_range(-70.0, 70.0), up_y), half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tween.tween_property(ingredient, "position", Vector2(start_pos.x + randf_range(-25.0, 25.0), table_y), half).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			tween.tween_property(ingredient, "position", Vector2(start_pos.x + randf_range(-25.0, 25.0), up_y), half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		_:
 			tween.tween_property(ingredient, "position:x", end_x, duration).set_trans(Tween.TRANS_LINEAR)
 	tween.tween_callback(ingredient.queue_free)
