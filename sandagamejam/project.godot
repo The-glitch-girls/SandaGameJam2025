@@ -21,6 +21,7 @@ GlobalManager="*res://scripts/managers/global_manager.gd"
 UILayerManager="*res://scripts/ui/UILayerManager.gd"
 AudioManager="*res://scenes/AudioManager.tscn"
 GameController="*res://scenes/controllers/GameController.tscn"
+DayManager="*res://scripts/managers/day_manager.gd"
 Talo="*res://addons/talo/talo_manager.gd"
 
 [display]

@@ -10,7 +10,6 @@ signal ingredients_timeout
 
 var characters_mood_file_path = "res://i18n/characters_moods.json"
 var interact_btns_file_path = "res://i18n/interaction_texts.json"
-var customer_count = 1 if GameController.IS_TESTING else 4
 var current_customer: Node2D = null
 
 var center_frac_x := 0.5 # 0.25 cuando se abra el minijuego
@@ -43,6 +42,11 @@ var steam_timer: Timer = null
 var recipe_display: Control = null
 var recipe_ingredient_labels: Array = []
 var current_recipe_ingredients: Array = []
+var day_label: Label = null
+
+# Pedido doble (para llevar): cuántas porciones faltan preparar
+var portions_total: int = 1
+var portions_remaining: int = 1
 
 # Escena del nivel base
 func _ready():
@@ -55,8 +59,12 @@ func _ready():
 
 	# Cargar combinaciones y preparar cola
 	GameController.show_newton_layer()
-	var universe_combinations := get_random_combinations(characters_mood_file_path, customer_count)
-	GlobalManager.initialize_customers(universe_combinations)
+	# La cola de clientes depende del día (DayManager / days.json)
+	var universe_combinations := get_random_combinations(characters_mood_file_path, 99)
+	var day_customers := DayManager.build_customer_queue(universe_combinations)
+	if GameController.IS_TESTING:
+		day_customers = day_customers.slice(0, 1)
+	GlobalManager.initialize_customers(day_customers)
 	AudioManager.play_crowd_talking_sfx()
 
 	# Crear indicador de progreso de clientes
@@ -65,10 +73,51 @@ func _ready():
 	# Efectos ambientales deshabilitados temporalmente
 	# create_ambient_effects()
 
-	spawn_next_customer()
 	GlobalManager.initialize_recipes("level1")
+	# Tarjeta "Día N": el reloj no corre hasta abrir la cafetería
+	_show_day_intro_card()
 	
 	_ajustar_fondo()
+	_aplicar_tinte_del_dia()
+	_mostrar_etiqueta_del_dia()
+
+func _show_day_intro_card() -> void:
+	GlobalManager.pause_game()
+	var card = preload("res://scripts/ui/day_intro_card.gd").new()
+	card.day_started.connect(_on_day_started)
+	add_child(card)
+
+func _on_day_started() -> void:
+	GlobalManager.resume_game()
+	spawn_next_customer()
+
+# Cada día recolorea la cafetería (sin arte nuevo, solo modulate)
+func _aplicar_tinte_del_dia():
+	var tint: String = DayManager.get_value("tint", "#ffffff")
+	$Fondo.modulate = Color(tint)
+
+# "Día N · Título" en la esquina, debajo del botón de ajustes
+func _mostrar_etiqueta_del_dia() -> void:
+	day_label = Label.new()
+	day_label.text = DayManager.get_full_title()
+	day_label.add_theme_font_override("font", load("res://assets/fonts/Macondo/Macondo-Regular.ttf"))
+	day_label.add_theme_font_size_override("font_size", 24)
+	day_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
+	day_label.add_theme_color_override("font_outline_color", Color("#19211f"))
+	day_label.add_theme_constant_override("outline_size", 6)
+	day_label.position = Vector2(18, 74)
+	var ui_layer_dl = $UILayer
+	if ui_layer_dl:
+		ui_layer_dl.add_child(day_label)
+	else:
+		add_child(day_label)
+	# Ocultarla cuando termina el día (pantalla final)
+	for sig in ["win", "time_up", "game_over"]:
+		GlobalManager.connect(sig, _hide_day_label)
+
+func _hide_day_label() -> void:
+	if day_label and is_instance_valid(day_label):
+		day_label.visible = false
 
 func _ajustar_fondo():
 	var vp = get_viewport_rect().size
@@ -112,11 +161,15 @@ func spawn_next_customer():
 	current_customer = customer_scene.instantiate()
 	current_customer.visible = false # Evita que se vea el new customer en la esquina
 	current_customer.setup(next, GlobalManager.game_language)
+	current_customer.patience_limit = DayManager.get_patience(next.get("character_id", ""))
+	portions_total = int(next.get("portions", 1))
+	portions_remaining = portions_total
 	characters.add_child(current_customer)
 	
 	# Conectar señales
 	current_customer.arrived_at_center.connect(_on_customer_seated)
 	current_customer.connect("listen_customer_pressed", Callable(self, "_on_listen_customer_pressed"))
+	current_customer.connect("patience_expired", Callable(self, "_on_customer_patience_expired"))
 
 	# Estado del cliente
 	current_customer.set_state(GlobalManager.State.ENTERING)
@@ -209,6 +262,16 @@ func _on_customer_seated(cust: Node2D):
 	
 func _on_listen_customer_pressed():
 	UILayerManager.show_message(current_customer.texts[current_customer.language])
+
+# El cliente se cansó de esperar (días con paciencia limitada)
+func _on_customer_patience_expired() -> void:
+	if not current_customer or not is_instance_valid(current_customer):
+		return
+	current_customer.hide_listen_button()
+	UILayerManager.hide_message()
+	AudioManager.stop_customer_sfx()
+	GlobalManager.lose_life()
+	show_customer_reaction(false)
 
 func _on_ingredients_minigame_started():
 	if current_customer:
@@ -427,11 +490,15 @@ func start_ingredients_on_table(recipe_data: Dictionary, ingr_loop: Array) -> vo
 	var end_x: float = viewport_size.x + 100.0  # Sale por la derecha
 	var table_y: float = 540.0  # Sobre la mesa
 
-	# Velocidad según cliente (primer cliente más lento, últimos más rápidos)
-	var base_duration: float = 6.0
-	var speed_increase: float = 0.8  # Cada cliente es 0.8s más rápido
-	var duration: float = max(3.0, base_duration - (current_customer_index * speed_increase))
-	var spawn_interval: float = 0.6
+	# Velocidad según el día y el cliente (primer cliente más lento, últimos más rápidos)
+	var base_duration: float = float(DayManager.get_value("base_duration", 6.0))
+	var speed_increase: float = float(DayManager.get_value("speed_increase", 0.8))
+	var min_duration: float = float(DayManager.get_value("min_duration", 3.0))
+	var duration: float = max(min_duration, base_duration - (current_customer_index * speed_increase))
+	var spawn_interval: float = float(DayManager.get_value("spawn_interval", 0.6))
+	# Regla de Ada (días con manías): los ingredientes pasan más despacio
+	var char_id: String = GlobalManager.current_customer.get("character_id", "")
+	duration *= float(DayManager.get_rule(char_id, "speed_mult", 1.0))
 
 	var ingredients_created = 0
 	for i in range(ingr_loop.size()):
@@ -446,27 +513,17 @@ func start_ingredients_on_table(recipe_data: Dictionary, ingr_loop: Array) -> vo
 		active_ingredients.append(ingredient)
 		ingredients_created += 1
 
-		# Posicion inicial con variacion vertical mas amplia
-		var random_y = table_y + randf_range(-60.0, 40.0)
-		ingredient.position = Vector2(start_x, random_y)
+		# Posición inicial y movimiento según la gravedad del día
+		var start_pos := _ingredient_start_pos(i, start_x, end_x, table_y, viewport_size)
+		ingredient.position = start_pos
+		_tint_ingredient_for_day(ingredient)
 
-		# Animacion de movimiento horizontal
-		var tween = get_tree().create_tween()
-		tween.bind_node(ingredient)
-		tween.tween_property(ingredient, "position:x", end_x, duration) \
-			.set_trans(Tween.TRANS_LINEAR) \
-			.set_delay(spawn_interval * i)
-		tween.tween_callback(ingredient.queue_free)
+		var tween := _animate_ingredient(ingredient, i, start_pos, start_x, end_x, table_y, viewport_size, duration, spawn_interval)
 		active_tweens.append(tween)
-
 
 		# En el ultimo ingrediente, emitir timeout
 		if i == ingr_loop.size() - 1:
-			tween.finished.connect(func():
-				minigame_active = false
-				clear_minigame_ui()
-				emit_signal("ingredients_timeout")
-			)
+			tween.finished.connect(_on_last_ingredient_finished)
 
 
 	# Calcular duración total del minijuego para la barra de progreso
@@ -633,6 +690,8 @@ func create_recipe_display(recipe_data: Dictionary) -> void:
 	# Titulo
 	var title = Label.new()
 	title.text = "Receta:"
+	if portions_total > 1:
+		title.text = "Receta: %d/%d" % [portions_total - portions_remaining + 1, portions_total]
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", Color(1, 0.9, 0.6))
 	vbox.add_child(title)
@@ -810,6 +869,76 @@ func normalize_ingredient_id(ing_id: String) -> String:
 
 	return ing_id  # Si no es gravitacional, devolver el mismo ID
 
+func _on_last_ingredient_finished() -> void:
+	if not minigame_active:
+		return
+	minigame_active = false
+	clear_minigame_ui()
+	emit_signal("ingredients_timeout")
+
+# ============ GRAVEDAD DEL DÍA ============
+# movement en days.json: conveyor | reverse | wind | rain | float
+
+func _ingredient_start_pos(i: int, start_x: float, end_x: float, table_y: float, viewport_size: Vector2) -> Vector2:
+	var movement: String = DayManager.get_value("movement", "conveyor")
+	match movement:
+		"reverse":
+			# Entra por la derecha
+			return Vector2(end_x, table_y + randf_range(-60.0, 40.0))
+		"rain":
+			# Cae desde arriba de la pantalla
+			return Vector2(randf_range(80.0, viewport_size.x - 120.0), -80.0)
+		"float":
+			# Sube flotando desde abajo
+			return Vector2(randf_range(100.0, viewport_size.x - 120.0), viewport_size.y + 80.0)
+		_:
+			return Vector2(start_x, table_y + randf_range(-60.0, 40.0))
+
+func _animate_ingredient(ingredient: Area2D, i: int, start_pos: Vector2, start_x: float, end_x: float, table_y: float, viewport_size: Vector2, duration: float, spawn_interval: float) -> Tween:
+	var movement: String = DayManager.get_value("movement", "conveyor")
+	var tween := get_tree().create_tween()
+	tween.bind_node(ingredient)
+	if i > 0:
+		tween.tween_interval(spawn_interval * i)
+	match movement:
+		"reverse":
+			tween.tween_property(ingredient, "position:x", start_x, duration).set_trans(Tween.TRANS_LINEAR)
+		"wind":
+			# Ráfagas: zigzag vertical mientras cruza la mesa
+			var steps := 4
+			for step in range(1, steps + 1):
+				var x: float = lerp(start_x, end_x, float(step) / steps)
+				var y: float = table_y + (-110.0 if step % 2 == 1 else 60.0) + randf_range(-25.0, 25.0)
+				tween.tween_property(ingredient, "position", Vector2(x, y), duration / steps).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		"rain":
+			# Cae acelerando (gravedad), rebota en la mesa y se desliza
+			var land_y := table_y + randf_range(-30.0, 40.0)
+			tween.tween_property(ingredient, "position:y", land_y, duration * 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tween.tween_property(ingredient, "position:y", land_y - 50.0, duration * 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tween.tween_property(ingredient, "position:y", land_y, duration * 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tween.tween_property(ingredient, "position:x", start_pos.x + randf_range(-120.0, 120.0), duration * 0.31).set_trans(Tween.TRANS_SINE)
+		"float":
+			# Gravedad invertida: sube con un leve vaivén
+			var up_y := -100.0
+			var half := duration * 0.5
+			tween.tween_property(ingredient, "position", Vector2(start_pos.x + randf_range(-70.0, 70.0), table_y), half).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			tween.tween_property(ingredient, "position", Vector2(start_pos.x + randf_range(-70.0, 70.0), up_y), half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_:
+			tween.tween_property(ingredient, "position:x", end_x, duration).set_trans(Tween.TRANS_LINEAR)
+	tween.tween_callback(ingredient.queue_free)
+	return tween
+
+# Recolorea levemente los ingredientes según la gravedad del día
+func _tint_ingredient_for_day(ingredient: Area2D) -> void:
+	var tints := {
+		"reverse": Color(1.0, 0.96, 0.88),
+		"wind": Color(0.92, 1.0, 0.9),
+		"rain": Color(0.88, 0.93, 1.0),
+		"float": Color(0.96, 0.88, 1.0),
+	}
+	var movement: String = DayManager.get_value("movement", "conveyor")
+	ingredient.modulate = tints.get(movement, Color(1, 1, 1))
+
 func create_clickable_ingredient(ingredient_id: String) -> Area2D:
 	var path = "res://assets/pastry/ingredients/%s.png" % ingredient_id
 	if not ResourceLoader.exists(path):
@@ -918,8 +1047,25 @@ func auto_prepare_dish() -> void:
 	clear_ingredients()
 	clear_minigame_ui()
 
+	# Pedido doble: otra tanda de ingredientes antes de cocinar
+	portions_remaining -= 1
+	if portions_remaining > 0:
+		_start_next_portion()
+		return
+
 	# Hacer que Newton cocine
 	GameController.make_newton_cook()
+
+func _start_next_portion() -> void:
+	GlobalManager.collected_ingredients.clear()
+	if current_customer and is_instance_valid(current_customer):
+		create_celebration_effect(current_customer.global_position)
+	await get_tree().create_timer(0.8).timeout
+	var recipe: Dictionary = GlobalManager.selected_recipe_data
+	if recipe.is_empty() or not is_inside_tree():
+		return
+	var loop := DayManager.build_ingredient_loop(recipe["ingredients"], GlobalManager.ingredientes_array_size)
+	start_ingredients_on_table(recipe, loop)
 
 func stop_ingredients_minigame() -> void:
 	minigame_active = false

@@ -49,6 +49,8 @@ var confetti_container: Node2D = null
 var confetti_timer: Timer = null
 var newton_bounce_tween: Tween = null
 var current_state: GlobalManager.GameState
+var day_unlocked_now: bool = false
+var day_summary: Label = null
 
 func _ready():
 	AudioManager.play_end_music()
@@ -70,6 +72,8 @@ func _ready():
 	# Esperar a que termine la animación principal antes de mostrar input
 	await get_tree().create_timer(5.0).timeout
 	score_container.visible = true
+	if day_summary:
+		day_summary.visible = true
 	show_name_input()
 	
 func _input(event: InputEvent) -> void:
@@ -97,6 +101,11 @@ func _input(event: InputEvent) -> void:
 # state puede ser: "win", "lose", "timeup"
 func show_final_screen(state: GlobalManager.GameState):
 	current_state = state
+	if state == GlobalManager.GameState.WIN:
+		var before := DayManager.unlocked_days
+		DayManager.complete_current_day(score)
+		day_unlocked_now = DayManager.unlocked_days > before
+	add_day_summary()
 	AudioManager.stop_game_music()
 	score_panel.visible = false
 	recipe_texture.texture = recipe_fail
@@ -124,6 +133,35 @@ func show_final_screen(state: GlobalManager.GameState):
 	await get_tree().create_timer(3.5).timeout
 	start_newton_animation(state)
 	
+# Resumen del día dentro del papel, junto al puntaje
+func add_day_summary() -> void:
+	var day := DayManager.get_day()
+	if day.is_empty():
+		return
+	var served := GlobalManager.satisfied_customers.size()
+	var total := int(day.get("customers", served))
+	var lines: Array = [DayManager.get_full_title()]
+	if current_state == GlobalManager.GameState.WIN:
+		lines.append(DayManager.label("all_complete") if DayManager.is_last_day() else DayManager.label("day_complete"))
+	lines.append("%s: %d/%d" % [DayManager.label("served"), min(served, total), total])
+	if day_unlocked_now:
+		lines.append(DayManager.label("new_day_unlocked"))
+	var summary := Label.new()
+	summary.name = "DaySummary"
+	summary.text = "\n".join(lines)
+	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary.add_theme_font_override("font", load("res://assets/fonts/Macondo/Macondo-Regular.ttf"))
+	summary.add_theme_font_size_override("font_size", 20)
+	summary.add_theme_color_override("font_color", Color("#3b2414"))
+	# Sobre el papel, encima del puntaje (fuera del ScoreContainer para no empujar los botones)
+	summary.position = Vector2(372, 178)
+	summary.size = Vector2(410, 110)
+	summary.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	summary.visible = false
+	add_child(summary)
+	day_summary = summary
+
 func show_name_input():
 	# Limpiar y resetear el nombre
 	current_name = ""
@@ -143,6 +181,11 @@ func update_name_display():
 func show_buttons():
 	var label = play_again_btn.get_node("Label")
 	label.text = menu_labels["play_again"]
+	# Días: siguiente día si ganaste, o reintentar el mismo día
+	if current_state == GlobalManager.GameState.WIN:
+		label.text = DayManager.label("choose_other") if DayManager.is_last_day() else DayManager.label("next_day")
+	else:
+		label.text = DayManager.label("retry_day")
 	var back_label = back_to_menu_btn.get_node("Label")
 	back_label.text = menu_labels.get("back_to_menu", "Menú principal")
 
@@ -285,7 +328,12 @@ func _on_AnimationPlayer_animation_finished(anim_name):
 func _on_btn_play_again_pressed() -> void:
 	queue_free()
 	AudioManager.play_click_sfx()
-	GameController.reset_game()
+	if current_state != GlobalManager.GameState.WIN:
+		GameController.start_day(DayManager.current_day_idx)
+	elif DayManager.is_last_day():
+		GameController.load_day_select()
+	else:
+		GameController.start_day(DayManager.current_day_idx + 1)
 
 func _on_btn_back_to_menu_pressed() -> void:
 	queue_free()
