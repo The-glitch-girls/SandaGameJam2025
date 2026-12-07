@@ -43,6 +43,7 @@ var recipe_display: Control = null
 var recipe_ingredient_labels: Array = []
 var current_recipe_ingredients: Array = []
 var day_label: Label = null
+var tips_label: Label = null
 
 # Pedido doble (para llevar): cuántas porciones faltan preparar
 var portions_total: int = 1
@@ -112,12 +113,26 @@ func _mostrar_etiqueta_del_dia() -> void:
 	else:
 		add_child(day_label)
 	# Ocultarla cuando termina el día (pantalla final)
+	# Propinas acumuladas, debajo del día
+	tips_label = day_label.duplicate()
+	tips_label.add_theme_font_size_override("font_size", 20)
+	tips_label.add_theme_color_override("font_color", Color("#ffd75e"))
+	tips_label.position = Vector2(18, 106)
+	day_label.get_parent().add_child(tips_label)
+	_on_tips_changed(DayManager.coins)
+	DayManager.tips_changed.connect(_on_tips_changed)
 	for sig in ["win", "time_up", "game_over"]:
 		GlobalManager.connect(sig, _hide_day_label)
+
+func _on_tips_changed(total: int) -> void:
+	if tips_label and is_instance_valid(tips_label):
+		tips_label.text = "%s: %d" % [DayManager.label("tips"), total]
 
 func _hide_day_label() -> void:
 	if day_label and is_instance_valid(day_label):
 		day_label.visible = false
+	if tips_label and is_instance_valid(tips_label):
+		tips_label.visible = false
 
 func _ajustar_fondo():
 	var vp = get_viewport_rect().size
@@ -499,6 +514,8 @@ func start_ingredients_on_table(recipe_data: Dictionary, ingr_loop: Array) -> vo
 	# Regla de Ada (días con manías): los ingredientes pasan más despacio
 	var char_id: String = GlobalManager.current_customer.get("character_id", "")
 	duration *= float(DayManager.get_rule(char_id, "speed_mult", 1.0))
+	# Mejora «Engranaje lento»: los ingredientes van más despacio
+	duration *= 1.0 + DayManager.upgrade_effect("speed_mult")
 
 	var ingredients_created = 0
 	for i in range(ingr_loop.size()):
@@ -980,7 +997,8 @@ func create_clickable_ingredient(ingredient_id: String) -> Area2D:
 
 	var collision = CollisionShape2D.new()
 	var shape = CircleShape2D.new()
-	shape.radius = 45
+	# Mejora «Imán de manzanas»: área de clic más grande
+	shape.radius = 45 * (1.0 + DayManager.upgrade_effect("grab_mult"))
 	collision.shape = shape
 	area.add_child(collision)
 
