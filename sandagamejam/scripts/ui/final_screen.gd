@@ -143,8 +143,8 @@ func add_day_summary() -> void:
 	var lines: Array = [DayManager.get_full_title()]
 	if current_state == GlobalManager.GameState.WIN:
 		lines.append(DayManager.label("all_complete") if DayManager.is_last_day() else DayManager.label("day_complete"))
-	lines.append("%s: %d/%d" % [DayManager.label("served"), min(served, total), total])
-	lines.append("%s: +%d" % [DayManager.label("tips_today"), DayManager.tips_today])
+	# Clientes y propinas en una sola línea para no tapar el puntaje
+	lines.append("%s: %d/%d · %s: +%d" % [DayManager.label("served"), min(served, total), total, DayManager.label("tips"), DayManager.tips_today])
 	if day_unlocked_now:
 		lines.append(DayManager.label("new_day_unlocked"))
 	var summary := Label.new()

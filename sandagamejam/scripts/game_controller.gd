@@ -614,6 +614,9 @@ func load_day_select() -> void:
 # Tienda entre días. next_day_idx = día que abre el botón principal (-1 = ninguno)
 func load_shop(next_day_idx: int = -1) -> void:
 	DayManager.shop_next_day = next_day_idx
+	# La tienda no es un nivel: sin corazones ni reloj encima
+	if UILayerManager.ui_layer_instance and is_instance_valid(UILayerManager.ui_layer_instance):
+		UILayerManager.ui_layer_instance.visible = false
 	if final_screen and is_instance_valid(final_screen):
 		final_screen.queue_free()
 		final_screen = null

@@ -115,7 +115,7 @@ func _mostrar_etiqueta_del_dia() -> void:
 	# Ocultarla cuando termina el día (pantalla final)
 	# Propinas acumuladas, debajo del día
 	tips_label = day_label.duplicate()
-	tips_label.add_theme_font_size_override("font_size", 20)
+	tips_label.add_theme_font_size_override("font_size", 22)
 	tips_label.add_theme_color_override("font_color", Color("#ffd75e"))
 	tips_label.position = Vector2(18, 106)
 	day_label.get_parent().add_child(tips_label)
