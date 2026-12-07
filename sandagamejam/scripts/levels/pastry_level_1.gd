@@ -531,11 +531,13 @@ func start_ingredients_on_table(recipe_data: Dictionary, ingr_loop: Array) -> vo
 		ingredients_created += 1
 
 		# Posición inicial y movimiento según la gravedad del día
-		var start_pos := _ingredient_start_pos(i, start_x, end_x, table_y, viewport_size)
+		# (en los días "mix" cada ingrediente tiene su propia gravedad)
+		var movement := DayManager.pick_movement()
+		var start_pos := _ingredient_start_pos(i, start_x, end_x, table_y, viewport_size, movement)
 		ingredient.position = start_pos
-		_tint_ingredient_for_day(ingredient)
+		_tint_ingredient_for_day(ingredient, movement)
 
-		var tween := _animate_ingredient(ingredient, i, start_pos, start_x, end_x, table_y, viewport_size, duration, spawn_interval)
+		var tween := _animate_ingredient(ingredient, i, start_pos, start_x, end_x, table_y, viewport_size, duration, spawn_interval, movement)
 		active_tweens.append(tween)
 
 		# En el ultimo ingrediente, emitir timeout
@@ -896,8 +898,7 @@ func _on_last_ingredient_finished() -> void:
 # ============ GRAVEDAD DEL DÍA ============
 # movement en days.json: conveyor | reverse | wind | rain | float
 
-func _ingredient_start_pos(i: int, start_x: float, end_x: float, table_y: float, viewport_size: Vector2) -> Vector2:
-	var movement: String = DayManager.get_value("movement", "conveyor")
+func _ingredient_start_pos(_i: int, start_x: float, end_x: float, table_y: float, viewport_size: Vector2, movement: String) -> Vector2:
 	match movement:
 		"reverse":
 			# Entra por la derecha
@@ -933,8 +934,7 @@ func _free_column_x(min_x: float, max_x: float) -> float:
 	var t := randf_range(0.0, left + right)
 	return min_x + t if t < left else hud_max + (t - left)
 
-func _animate_ingredient(ingredient: Area2D, i: int, start_pos: Vector2, start_x: float, end_x: float, table_y: float, viewport_size: Vector2, duration: float, spawn_interval: float) -> Tween:
-	var movement: String = DayManager.get_value("movement", "conveyor")
+func _animate_ingredient(ingredient: Area2D, i: int, start_pos: Vector2, start_x: float, end_x: float, table_y: float, viewport_size: Vector2, duration: float, spawn_interval: float, movement: String) -> Tween:
 	var tween := get_tree().create_tween()
 	tween.bind_node(ingredient)
 	if i > 0:
@@ -968,14 +968,13 @@ func _animate_ingredient(ingredient: Area2D, i: int, start_pos: Vector2, start_x
 	return tween
 
 # Recolorea levemente los ingredientes según la gravedad del día
-func _tint_ingredient_for_day(ingredient: Area2D) -> void:
+func _tint_ingredient_for_day(ingredient: Area2D, movement: String) -> void:
 	var tints := {
 		"reverse": Color(1.0, 0.96, 0.88),
 		"wind": Color(0.92, 1.0, 0.9),
 		"rain": Color(0.88, 0.93, 1.0),
 		"float": Color(0.96, 0.88, 1.0),
 	}
-	var movement: String = DayManager.get_value("movement", "conveyor")
 	ingredient.modulate = tints.get(movement, Color(1, 1, 1))
 
 func create_clickable_ingredient(ingredient_id: String) -> Area2D:
