@@ -238,6 +238,71 @@
 					"fr": "Maintenant la pomme flotte devant mon visage toute la journée ! Même la gravité n'est pas de mon côté."
 				}
 			}
+		},
+		{
+			"id": "day_6",
+			"icon": "ing_207",
+			"customers": 6,
+			"time": 330,
+			"lives": 4,
+			"max_lives": 4,
+			"fake_count": 4,
+			"ingredients_pool_size": 16,
+			"movement": "mix",
+			"movements": ["conveyor", "reverse", "wind", "rain", "float"],
+			"base_duration": 5.0,
+			"speed_increase": 0.25,
+			"min_duration": 3.2,
+			"spawn_interval": 0.6,
+			"patience": 40,
+			"double_orders": 1,
+			"character_rules": true,
+			"tip": 22,
+			"tint": "#f2dccb",
+			"title": {
+				"es": "La Reina Crítica",
+				"en": "The Royal Critic",
+				"fr": "La Reine Critique"
+			},
+			"description": {
+				"es": "La gravedad se volvió loca: cada ingrediente cae, sube, sopla o se desliza a su manera. Al final del día llega la Reina Crítica y pide tres postres seguidos para su corte.",
+				"en": "Gravity has gone haywire: every ingredient falls, rises, blows or slides its own way. At the end of the day the Royal Critic arrives and orders three desserts in a row for her court.",
+				"fr": "La gravité est devenue folle : chaque ingrédient tombe, monte, souffle ou glisse à sa façon. En fin de journée, la Reine Critique arrive et commande trois desserts d'affilée pour sa cour."
+			},
+			"visit_texts": {
+				"adalovelace": {
+					"es": "Dicen que hoy viene una reina a juzgar la cafetería. Calculé que tengo un 87 % de probabilidades de quedarme dormida antes.",
+					"en": "They say a queen is coming today to judge the café. I calculated an 87% chance of falling asleep before she arrives.",
+					"fr": "On dit qu'une reine vient juger le café aujourd'hui. J'ai calculé 87 % de chances de m'endormir avant son arrivée."
+				},
+				"renemagritte": {
+					"es": "Cada ingrediente cae hacia un lado distinto. Por fin el mundo se parece a mis cuadros, y aun así sigo triste...",
+					"en": "Every ingredient falls a different way. At last the world looks like my paintings, and still I'm sad...",
+					"fr": "Chaque ingrédient tombe d'un côté différent. Enfin le monde ressemble à mes tableaux, et pourtant je suis toujours triste…"
+				},
+				"adan": {
+					"es": "¿Una reina que juzga postres? Si trae una manzana, yo me voy.",
+					"en": "A queen who judges desserts? If she brings an apple, I'm leaving.",
+					"fr": "Une reine qui juge les desserts ? Si elle apporte une pomme, je m'en vais."
+				}
+			},
+			"boss": {
+				"character_id": "grimhilde",
+				"scale": 1.15,
+				"tint": "#ffd9f2",
+				"patience_mult": 1.6,
+				"recipe_chain": ["recipe_003", "recipe_004"],
+				"name": {
+					"es": "¡Llega la Reina Crítica!",
+					"en": "The Royal Critic has arrived!",
+					"fr": "La Reine Critique est arrivée !"
+				},
+				"texts": {
+					"es": "Soy la crítica más temida del reino. Quiero mi postre de siempre... y después dos más para mi corte: uno para el pintor triste y otro para el hombre gruñón. ¡Sin errores!",
+					"en": "I am the most feared critic in the kingdom. I want my usual dessert... and then two more for my court: one for the sad painter and one for the grumpy man. No mistakes!",
+					"fr": "Je suis la critique la plus redoutée du royaume. Je veux mon dessert habituel… puis deux autres pour ma cour : un pour le peintre triste et un pour l'homme grincheux. Sans erreur !"
+				}
+			}
 		}
 	],
 	"character_rules": {
