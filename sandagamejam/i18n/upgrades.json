@@ -1,0 +1,76 @@
+{
+	"tips": {
+		"fast_seconds": 12,
+		"fast_bonus": 0.5
+	},
+	"upgrades": [
+		{
+			"id": "paciencia",
+			"icon": "ing_103",
+			"max_level": 3,
+			"costs": [40, 80, 140],
+			"effect": { "patience_mult": 0.2 },
+			"name": {
+				"es": "Té de la casa",
+				"en": "House tea",
+				"fr": "Thé de la maison"
+			},
+			"description": {
+				"es": "Una taza mientras esperan: los clientes tienen un 20 % más de paciencia por nivel.",
+				"en": "A cup while they wait: customers are 20% more patient per level.",
+				"fr": "Une tasse pendant l'attente : les clients sont 20 % plus patients par niveau."
+			}
+		},
+		{
+			"id": "cinta_lenta",
+			"icon": "ing_104",
+			"max_level": 3,
+			"costs": [50, 100, 160],
+			"effect": { "speed_mult": 0.1 },
+			"name": {
+				"es": "Engranaje lento",
+				"en": "Slow gear",
+				"fr": "Engrenage lent"
+			},
+			"description": {
+				"es": "Los ingredientes se mueven un 10 % más despacio por nivel.",
+				"en": "Ingredients move 10% slower per level.",
+				"fr": "Les ingrédients bougent 10 % plus lentement par niveau."
+			}
+		},
+		{
+			"id": "iman",
+			"icon": "ing_002",
+			"max_level": 2,
+			"costs": [60, 120],
+			"effect": { "grab_mult": 0.3 },
+			"name": {
+				"es": "Imán de manzanas",
+				"en": "Apple magnet",
+				"fr": "Aimant à pommes"
+			},
+			"description": {
+				"es": "Atrapas los ingredientes desde más lejos: área de clic un 30 % más grande por nivel.",
+				"en": "Grab ingredients from farther away: 30% bigger click area per level.",
+				"fr": "Attrape les ingrédients de plus loin : zone de clic 30 % plus grande par niveau."
+			}
+		},
+		{
+			"id": "vida_extra",
+			"icon": "ing_202",
+			"max_level": 1,
+			"costs": [150],
+			"effect": { "extra_lives": 1 },
+			"name": {
+				"es": "Manzana de reserva",
+				"en": "Spare apple",
+				"fr": "Pomme de réserve"
+			},
+			"description": {
+				"es": "Una manzana gravitacional guardada en el bolsillo: empiezas cada día con una vida más.",
+				"en": "A gravitational apple kept in your pocket: you start every day with one extra life.",
+				"fr": "Une pomme gravitationnelle gardée dans la poche : tu commences chaque jour avec une vie en plus."
+			}
+		}
+	]
+}

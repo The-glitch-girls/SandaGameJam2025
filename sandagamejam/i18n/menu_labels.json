@@ -46,7 +46,18 @@
 				"day_complete": "¡Día completado!",
 				"all_complete": "¡Terminaste todos los días!",
 				"new_day_unlocked": "¡Nuevo día desbloqueado!",
-				"recipe": "Receta"
+				"recipe": "Receta",
+				"shop": "Tienda de Newton",
+				"shop_button": "Tienda",
+				"tips": "Propinas",
+				"tips_today": "Propinas del día",
+				"level": "Nivel",
+				"max_level": "¡Al máximo!",
+				"buy": "Comprar",
+				"open_day": "Abrir el Día",
+				"not_enough": "Faltan propinas",
+				"fast": "¡Rapidísimo!",
+				"shop_hint": "Gasta tus propinas en mejoras para la cafetería. Se guardan para siempre."
 			}
 		},
 	"en":
@@ -96,7 +107,18 @@
 				"day_complete": "Day complete!",
 				"all_complete": "You finished every day!",
 				"new_day_unlocked": "New day unlocked!",
-				"recipe": "Recipe"
+				"recipe": "Recipe",
+				"shop": "Newton's shop",
+				"shop_button": "Shop",
+				"tips": "Tips",
+				"tips_today": "Tips today",
+				"level": "Level",
+				"max_level": "Maxed out!",
+				"buy": "Buy",
+				"open_day": "Open Day",
+				"not_enough": "Not enough tips",
+				"fast": "Super fast!",
+				"shop_hint": "Spend your tips on café upgrades. They are yours forever."
 			}
 		},
 	"fr":
@@ -146,7 +168,18 @@
 				"day_complete": "Journée terminée !",
 				"all_complete": "Tu as terminé tous les jours !",
 				"new_day_unlocked": "Nouveau jour débloqué !",
-				"recipe": "Recette"
+				"recipe": "Recette",
+				"shop": "Boutique de Newton",
+				"shop_button": "Boutique",
+				"tips": "Pourboires",
+				"tips_today": "Pourboires du jour",
+				"level": "Niveau",
+				"max_level": "Au maximum !",
+				"buy": "Acheter",
+				"open_day": "Ouvrir le Jour",
+				"not_enough": "Pas assez de pourboires",
+				"fast": "Ultra rapide !",
+				"shop_hint": "Dépense tes pourboires en améliorations pour le café. Elles sont à toi pour toujours."
 			}
 		}
 }

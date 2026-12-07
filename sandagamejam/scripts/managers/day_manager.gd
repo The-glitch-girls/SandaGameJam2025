@@ -7,6 +7,9 @@ extends Node
 const DAYS_PATH := "res://i18n/days.json"
 const PROGRESS_PATH := "user://progress.cfg"
 const LABELS_PATH := "res://i18n/menu_labels.json"
+const UPGRADES_PATH := "res://i18n/upgrades.json"
+
+signal tips_changed(total: int)
 
 var days: Array = []
 var character_rules: Dictionary = {}
@@ -16,8 +19,18 @@ var unlocked_days: int = 1
 var best_scores: Dictionary = {}
 var _menu_labels: Dictionary = {}
 
+# Propinas y mejoras (tienda entre días)
+var coins: int = 0
+var tips_today: int = 0
+var upgrade_levels: Dictionary = {}
+var upgrades: Array = []
+var tip_rules: Dictionary = {}
+# Día que abre el botón principal de la tienda (-1 = solo elegir día)
+var shop_next_day: int = -1
+
 func _ready() -> void:
 	load_days()
+	load_upgrades()
 	load_progress()
 
 func load_days() -> void:
@@ -75,8 +88,10 @@ func apply_day_settings() -> void:
 	var day := get_day()
 	if day.is_empty():
 		return
-	GlobalManager.max_lives = int(day.get("max_lives", GameController.MAX_LIVES))
-	GlobalManager.lives = int(day.get("lives", GlobalManager.max_lives))
+	var extra := int(upgrade_effect("extra_lives"))
+	GlobalManager.max_lives = int(day.get("max_lives", GameController.MAX_LIVES)) + extra
+	GlobalManager.lives = int(day.get("lives", GlobalManager.max_lives - extra)) + extra
+	tips_today = 0
 	GlobalManager.time_left = float(day.get("time", GameController.TIME_LEFT))
 	GlobalManager.ingredientes_array_size = int(day.get("ingredients_pool_size", GameController.ING_ARR_SIZE))
 
@@ -170,6 +185,7 @@ func get_patience(character_id: String) -> float:
 	var patience := float(get_value("patience", 0))
 	if patience <= 0:
 		return 0.0
+	patience *= 1.0 + upgrade_effect("patience_mult")
 	return patience * float(get_rule(character_id, "patience_mult", 1.0))
 
 # ============ PROGRESO ============
@@ -197,6 +213,8 @@ func save_progress() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("progress", "unlocked_days", unlocked_days)
 	cfg.set_value("progress", "best_scores", best_scores)
+	cfg.set_value("progress", "coins", coins)
+	cfg.set_value("progress", "upgrades", upgrade_levels)
 	cfg.save(PROGRESS_PATH)
 
 func load_progress() -> void:
@@ -205,3 +223,67 @@ func load_progress() -> void:
 		return
 	unlocked_days = clamp(int(cfg.get_value("progress", "unlocked_days", 1)), 1, max(days.size(), 1))
 	best_scores = cfg.get_value("progress", "best_scores", {})
+	coins = int(cfg.get_value("progress", "coins", 0))
+	upgrade_levels = cfg.get_value("progress", "upgrades", {})
+
+# ============ PROPINAS Y TIENDA ============
+
+func load_upgrades() -> void:
+	var data = FileHelper.read_data_from_file(UPGRADES_PATH)
+	if typeof(data) != TYPE_DICTIONARY:
+		push_error("upgrades.json no se pudo leer")
+		return
+	upgrades = data.get("upgrades", [])
+	tip_rules = data.get("tips", {})
+
+# Propina de un cliente atendido: la del día por cada porción, y un extra
+# si lo atendiste rápido (antes de fast_seconds de espera).
+func earn_tip(wait_seconds: float, portions: int) -> Dictionary:
+	var base: int = int(get_value("tip", 0)) * maxi(portions, 1)
+	var fast: bool = wait_seconds <= float(tip_rules.get("fast_seconds", 12))
+	var amount: int = base
+	if fast:
+		amount += int(round(base * float(tip_rules.get("fast_bonus", 0.5))))
+	add_coins(amount)
+	tips_today += amount
+	return {"amount": amount, "fast": fast}
+
+func add_coins(amount: int) -> void:
+	coins = maxi(0, coins + amount)
+	tips_changed.emit(coins)
+	save_progress()
+
+func get_upgrade(id: String) -> Dictionary:
+	for u in upgrades:
+		if u.get("id", "") == id:
+			return u
+	return {}
+
+func upgrade_level(id: String) -> int:
+	return int(upgrade_levels.get(id, 0))
+
+# Costo del siguiente nivel (-1 si ya está al máximo)
+func upgrade_cost(id: String) -> int:
+	var u := get_upgrade(id)
+	var lvl := upgrade_level(id)
+	var costs: Array = u.get("costs", [])
+	if u.is_empty() or lvl >= int(u.get("max_level", costs.size())) or lvl >= costs.size():
+		return -1
+	return int(costs[lvl])
+
+func buy_upgrade(id: String) -> bool:
+	var cost := upgrade_cost(id)
+	if cost < 0 or coins < cost:
+		return false
+	upgrade_levels[id] = upgrade_level(id) + 1
+	add_coins(-cost)
+	return true
+
+# Suma del efecto de todas las mejoras compradas (nivel × valor)
+func upgrade_effect(key: String) -> float:
+	var total := 0.0
+	for u in upgrades:
+		var effect: Dictionary = u.get("effect", {})
+		if effect.has(key):
+			total += float(effect[key]) * upgrade_level(u.get("id", ""))
+	return total

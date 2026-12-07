@@ -147,6 +147,10 @@ func react_angry():
 	GlobalManager.return_customer()
 
 func react_happy():
+	# Propina: se calcula con lo que esperó antes de que Newton lo atendiera
+	var tip := DayManager.earn_tip(patience_time, int(GlobalManager.current_customer.get("portions", 1)))
+	if int(tip.get("amount", 0)) > 0:
+		show_tip_popup(int(tip["amount"]), bool(tip.get("fast", false)))
 	reset_waiting_state()
 	AudioManager.play_customer_sfx(GlobalManager.current_customer.genre, "happy", true)
 	set_state(GlobalManager.State.SUCCESS)
@@ -269,3 +273,28 @@ func get_scale_factor():
 	var scale_factor = min(viewport_size.x / BASE_VIEWPORT.x, viewport_size.y / BASE_VIEWPORT.y)
 	
 	return scale_factor
+
+# "+12 propinas" que sube y se desvanece sobre el cliente
+func show_tip_popup(amount: int, fast: bool) -> void:
+	var label := Label.new()
+	label.text = "+%d %s" % [amount, DayManager.label("tips").to_lower()]
+	if fast:
+		label.text = DayManager.label("fast") + "\n" + label.text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", load("res://assets/fonts/Macondo/Macondo-Regular.ttf"))
+	label.add_theme_font_size_override("font_size", 30)
+	label.add_theme_color_override("font_color", Color("#ffd75e"))
+	label.add_theme_color_override("font_outline_color", Color("#3b2414"))
+	label.add_theme_constant_override("outline_size", 8)
+	label.z_index = 120
+	label.size = Vector2(320, 90)
+	var parent := get_parent()
+	if parent == null:
+		return
+	parent.add_child(label)
+	var top := global_position.y - get_sprite_size().y / 2.0
+	label.global_position = Vector2(global_position.x - 160, max(110.0, top - 20))
+	var tween := label.create_tween()
+	tween.tween_property(label, "global_position:y", label.global_position.y - 60, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.6).set_delay(1.0)
+	tween.tween_callback(label.queue_free)
